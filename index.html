@@ -1707,13 +1707,12 @@ function followPageHtml(){
         +(l.sheetTitle?'／'+esc(l.sheetTitle):"")
         +(l.rowIndex?' · 第 '+l.rowIndex+' 行':"")+'</div>':"")
       +(l.note?'<div style="font-size:14.5px;margin-top:4px">備註：'+esc(l.note)+'</div>':"")
-      +'<div class="follow-actions">'
+      +'<div class="row" style="margin-top:10px">'
       +(store.demo
-        ?'<button class="btn" data-act="follow-call" data-id="'+l.id+'">打返俾佢</button>'
-        :'<a class="btn" href="'+esc(callUrl(l.phone))+'">打返俾佢</a>')
-      +'</div><div class="row" style="margin-top:8px">'
-      +'<button class="btn ghost" data-act="mark-followed" data-id="'+l.id+'">'+(l.followed?"取消已跟進":"標記已跟進")+'</button>'
-      +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">放入隊頭再打</button>':"")
+        ?'<button class="btn pri" data-act="follow-call" data-id="'+l.id+'">打返</button>'
+        :'<a class="btn pri" href="'+esc(callUrl(l.phone))+'">打返</a>')
+      +'<button class="btn ghost" data-act="mark-followed" data-id="'+l.id+'">'+(l.followed?"取消跟進":"✓ 跟進")+'</button>'
+      +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">隊頭再打</button>':"")
       +'</div></div>';
   }).join("")+'</section>';
   return h;
