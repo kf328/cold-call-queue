@@ -302,7 +302,8 @@ var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", simCallin
 var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var answeredLeadId=null;
-var scriptOpen=false; /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
+var scriptOpen=false;
+var orderSort="time", selectedDone={}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
@@ -1655,15 +1656,36 @@ function orderHtml(){
     }).join("")
     +(list.length===0?'<p class="hint">搵唔到待打客戶。</p>':"")
     +'</div></section>';
-  var done=doneLeads().slice().sort(function(a,b){return String(b.calledAt||"").localeCompare(String(a.calledAt||""))});
+  var done=doneLeads().slice();
+  if(orderSort==="result"){
+    var rank={};outcomeDefs().forEach(function(o,i){rank[o.id]=i});
+    done.sort(function(a,b){
+      var d=(rank[a.outcome]==null?99:rank[a.outcome])-(rank[b.outcome]==null?99:rank[b.outcome]);
+      return d||String(b.calledAt||"").localeCompare(String(a.calledAt||""));});
+  }else done.sort(function(a,b){return String(b.calledAt||"").localeCompare(String(a.calledAt||""))});
   if(done.length){
+    var selN=done.filter(function(l){return l.outcome!=="win"&&selectedDone[l.id]}).length;
     h+='<section class="card"><h2>已打完（'+done.length+' 個）</h2>'
+      +'<div class="row" style="margin-bottom:10px">'
+      +'<button class="btn '+(orderSort==="result"?"pri":"ghost")+'" data-act="order-sort" data-v="result">按結果排</button>'
+      +'<button class="btn '+(orderSort==="time"?"pri":"ghost")+'" data-act="order-sort" data-v="time">按撥打時間排</button></div>'
+      +'<div class="row" style="margin-bottom:10px">'
+      +'<button class="btn ghost" data-act="done-select-all">全剔（非上客）</button>'
+      +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
+      +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>放入隊頭再打（'+selN+'）</button></div>'
+      +'<p class="mini">除咗上客，其餘可以剔選一次過放入隊頭再打，或者逐個㩒「隊頭再打」。打完㩒新結果會 update 返同一行 Sheets。</p>'
       +done.map(function(l){
-        var oc=outcomeColor(l.outcome);
-        return'<div class="lead-row"><div><div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
-          +'<div class="ph">'+esc(l.phone)+(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
+        var oc=outcomeColor(l.outcome),win=l.outcome==="win";
+        return'<div class="lead-row">'
+          +(win?'<span style="width:26px;flex:none"></span>'
+               :'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
+                 +' aria-label="剔選再打" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">')
+          +'<div style="flex:1;min-width:0"><div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
+          +'<div class="ph">'+esc(l.phone)
+          +(l.lastCall?' · '+esc(l.lastCall):"")
+          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
           +'<span class="st"'+(oc?' style="background:'+oc+';color:'+textOn(oc)+'"':"")+'>'+esc(outcomeName(l.outcome))+'</span>'
-          +(l.followed?'<span class="chip-st" style="background:var(--pri-soft);color:var(--pri)">已跟進</span>':"")
+          +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:8px 10px">隊頭再打</button>')
           +'</div>';
       }).join("")+'</section>';
   }
@@ -2126,7 +2148,25 @@ document.addEventListener("click",function(e){
     var l=store.leads.filter(function(x){return x.id===id})[0];
     if(l)copyText(fill(store.settings.msg,l.name),"跟進訊息已複製，去 LINE 貼上就得");
   }
-  else if(act==="queue-cb")queueCallback(id);
+  else if(act==="queue-cb"){delete selectedDone[id];queueCallback(id)}
+  else if(act==="order-sort"){orderSort=el.getAttribute("data-v");render()}
+  else if(act==="done-check"){if(selectedDone[id])delete selectedDone[id];else selectedDone[id]=true;render()}
+  else if(act==="done-select-all"){
+    doneLeads().forEach(function(l){if(l.outcome!=="win")selectedDone[l.id]=true});render()}
+  else if(act==="done-clear"){selectedDone={};render()}
+  else if(act==="done-queue-selected"){
+    var sel=doneLeads().filter(function(l){return l.outcome!=="win"&&selectedDone[l.id]});
+    if(orderSort==="result"){
+      var rank2={};outcomeDefs().forEach(function(o,i){rank2[o.id]=i});
+      sel.sort(function(a,b){return (rank2[a.outcome]-rank2[b.outcome])||String(b.calledAt||"").localeCompare(String(a.calledAt||""))});
+    }else sel.sort(function(a,b){return String(b.calledAt||"").localeCompare(String(a.calledAt||""))});
+    if(!sel.length){toast("未剔選任何電話");return}
+    var p2=pending(),minPos=p2.length?Math.min.apply(null,p2.map(function(l){return l.position})):1;
+    sel.forEach(function(l,i){l.position=minPos-sel.length+i;l.outcome="";l.callback=""});
+    selectedDone={};cancelCountdown();clearRing();autoDial=null;store.winHold=null;
+    store.ended=false;store.paused=false;simCalling=false;save();
+    view="dial";render();toast("已放入隊頭再打："+sel.length+" 個");
+  }
   else if(act==="dismiss-retry"){retryLead=null;render()}
   else if(act==="retry-tail"||act==="retry-cb"){
     var rl=retryLead;retryLead=null;
