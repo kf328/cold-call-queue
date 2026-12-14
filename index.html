@@ -301,6 +301,7 @@ var answeredLeadId=null; /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
+var importDone=null; /* 匯入完成確認畫面，㩒確認先入打電話版面 */
 var idc=0;
 function uid(){idc++;return Date.now().toString(36)+"-"+idc+"-"+Math.random().toString(36).slice(2,7)}
 function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:false,ended:false,
@@ -1191,9 +1192,8 @@ function pullFromSheet(append){
     sheetWidth:rowsWidth(gRows,m)});
   store.demo=false;
   var res=addLeads(built.list,append);
-  view="dial";render();
-  toast("入隊 "+res.added+" 個"+(built.skippedDone?"，跳過已有結果 "+built.skippedDone+" 個":"")+
-    (res.dup?"，重複 "+res.dup+" 個":"")+(res.hist?"，之前打過 "+res.hist+" 個":""));
+  importDone={added:res.added,detail:[built.skippedDone?"跳過已有結果 "+built.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+  view="import";render();window.scrollTo(0,0);
 }
 /* 每個客記住自己份表嘅欄位對應，寫返嗰陣唔會俾其他份表嘅設定影響 */
 function leadMapping(lead){
@@ -1675,8 +1675,21 @@ function googleCardHtml(){
   }
   return h+"</section>";
 }
+function importDoneHtml(){
+  if(!importDone)return"";
+  var first=current();
+  return'<section class="card" style="text-align:center;padding:28px 18px">'
+    +'<div style="font-size:52px;line-height:1">✅</div>'
+    +'<h2 style="font-size:26px;margin:12px 0 6px">匯入完成</h2>'
+    +'<p style="font-size:18px;margin:0 0 6px">入隊 <b>'+importDone.added+'</b> 個客</p>'
+    +(importDone.detail?'<p class="mini">'+esc(importDone.detail)+'</p>':"")
+    +(first?'<p class="mini">第一個：<b>'+esc(first.name||"（冇稱呼）")+'</b> '+esc(first.phone)+'</p>':"")
+    +'<button class="btn pri block" data-act="import-confirm" style="font-size:21px;padding:18px;margin-top:16px">確認，去打電話 📞</button>'
+    +'<button class="btn ghost block" data-act="import-stay" style="margin-top:10px">留喺名單頁</button>'
+    +'</section>';
+}
 function importHtml(){
-  var h=bannersHtml()+googleCardHtml();
+  var h=bannersHtml()+importDoneHtml()+googleCardHtml();
   h+='<section class="card"><h2>手動匯入</h2>'
     +'<p class="mini">喺 Excel／Google Sheets 複製成份名單貼入下面，或者揀 CSV 檔。貼完先預覽，再手動揀邊欄係稱呼、邊欄係電話，格式唔同都處理到。自動去重。</p>'
     +'<label class="f" for="import-text">貼上名單</label>'
@@ -2022,7 +2035,9 @@ document.addEventListener("click",function(e){
       else if(!store.google.spreadsheetId)toast("先登入並揀 Sheets 檔案，先可以揀欄位");
     }
   }
-  else if(act==="import-preview")setupImportPreview(importDraft,"貼上內容");
+  else if(act==="import-confirm"){importDone=null;view="dial";render();window.scrollTo(0,0)}
+  else if(act==="import-stay"){importDone=null;render()}
+  else if(act==="import-preview"){importDone=null;setupImportPreview(importDraft,"貼上內容")}
   else if(act==="import-cancel"){importRows=[];importMapping=null;importSource="";render()}
   else if(act==="pick-file")document.getElementById("import-file").click();
   else if(act==="import-paste"||act==="import-append"){
@@ -2034,8 +2049,8 @@ document.addEventListener("click",function(e){
     store.demo=false;
     var res=addLeads(built2.list,act==="import-append");
     importRows=[];importMapping=null;importSource="";
-    view="dial";render();
-    toast("入隊 "+res.added+" 個"+(built2.skippedDone?"，跳過已有結果 "+built2.skippedDone+" 個":"")+(res.dup?"，重複跳過 "+res.dup+" 個":"")+(res.hist?"，之前打過跳過 "+res.hist+" 個":""));
+    importDone={added:res.added,detail:[built2.skippedDone?"跳過已有結果 "+built2.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+    view="import";render();window.scrollTo(0,0);
   }
   else if(act==="del-lead"){
     store.leads=store.leads.filter(function(l){return l.id!==id});save();render();
