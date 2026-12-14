@@ -301,8 +301,7 @@ var view="dial", toastTimer=null, confirmKey="", followUp=null, retryLead=null, 
 var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
 var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
-var answeredLeadId=null;
-var scriptOpen=false;
+var scriptOpen=false, answeredLeadId=null;
 var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
@@ -346,7 +345,7 @@ if(store.settings.cc==="+66")store.settings.cc="+852";
 var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#4A86E8","#0000ff":"#4A86E8","#9fc5e8":"#4A86E8","#6d9eeb":"#4A86E8","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
 if(store.settings.outcomes)store.settings.outcomes.forEach(function(o){var k=String(o.color||"").toLowerCase();if(RAW_OC[k])o.color=RAW_OC[k]});
 store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true;
-store.paused=false;store.ended=false;store.ringing=null; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
+store.paused=false;store.ended=false; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
 if(store.paused==null)store.paused=false;
 if(store.ended==null)store.ended=false;
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
@@ -366,12 +365,7 @@ if(store.winHold){
 }
 if(store.breakUntil&&store.breakUntil<=Date.now()){store.breakUntil=0;store.breakDone=true}
 if(!store.settings.ring)store.settings.ring={enabled:true,seconds:15};
-if(store.ringing===undefined)store.ringing=null;
-if(store.ringing){
-  var ringLeadCheck=store.leads.filter(function(l){return l.id===store.ringing.leadId})[0];
-  if(!ringLeadCheck||ringLeadCheck.outcome||store.paused||store.ended||store.breakUntil||store.breakDone||
-     Date.now()-store.ringing.startedAt>30*60000)store.ringing=null;
-}
+store.ringing=null;
 function loadStore(){try{var s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.leads&&s.settings&&s.google)return s}catch(e){}return emptyStore()}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){toast("本機儲存空間不足，資料可能存唔到")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -383,65 +377,6 @@ function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return dateStr(d)}
 function nowStr(){var d=new Date();return dateStr(d)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())}
 function fill(tpl,name){return String(tpl||"").split("{稱呼}").join(name||"").split("{name}").join(name||"")}
 /* ---------- 開場白 tick：設定一行一句，每句可 tick 揀用唔用 ---------- */
-function scriptLines(){
-  return String(store.settings.script||"").split(/\r?\n/)
-    .map(function(s){return s.trim()}).filter(function(s){return s});
-}
-function scriptUseArr(){
-  var n=scriptLines().length,a=store.settings.scriptUse;
-  if(!Array.isArray(a))a=store.settings.scriptUse=[];
-  while(a.length<n)a.push(true);
-  if(a.length>n)a.length=n;
-  return a;
-}
-function enabledScript(){
-  var use=scriptUseArr();
-  return scriptLines().map(function(t,i){return{text:t,i:i}})
-    .filter(function(x){return use[x.i]!==false});
-}
-function ensureTicks(lead){
-  if(lead&&scriptTickState.leadId!==lead.id)scriptTickState={leadId:lead.id,done:{}};
-}
-function scriptToggleHtml(){
-  var on=store.settings.scriptEnabled!==false;
-  return'<div class="script-toggle"><span class="lbl">專業客服唔使睇稿可以熄咗佢</span>'
-    +'<button class="'+(on?"":"off")+'" data-act="toggle-script" aria-pressed="'+on+'"'
-    +' aria-label="'+(on?"熄咗開場白":"開返開場白")+'">開場白：'+(on?"開":"熄")+'</button></div>';
-}
-function scriptHtml(lead){
-  if(store.settings.scriptEnabled===false)return"";
-  var lines=enabledScript();
-  if(!lines.length)
-    return'<div class="script"><span class="tag">開場白</span>（未設定開場白，去設定填）</div>';
-  if(!store.settings.scriptTick)
-    return'<div class="script"><span class="tag">開場白</span>'
-      +esc(fill(lines.map(function(x){return x.text}).join(" "),lead.name))+'</div>';
-  ensureTicks(lead);
-  var doneN=lines.filter(function(x){return scriptTickState.done[x.i]}).length;
-  return'<div class="script-tick"><div class="tag"><span>開場白（講完一句 tick 一句）</span>'
-    +'<span class="prog">'+doneN+' / '+lines.length+' 已講</span></div>'
-    +'<div class="tick-list">'+lines.map(function(x){
-      var d=!!scriptTickState.done[x.i];
-      return'<button class="tick-row'+(d?" done":"")+'" data-act="script-tick" data-i="'+x.i+'"'
-        +' aria-pressed="'+d+'" aria-label="'+(d?"取消已講：":"標記已講：")+esc(fill(x.text,lead.name))+'">'
-        +'<span class="box">'+(d?"✓":"")+'</span><span class="tx">'+esc(fill(x.text,lead.name))+'</span></button>';
-    }).join("")+'</div></div>';
-}
-function scriptUseListHtml(){
-  var lines=scriptLines(),use=scriptUseArr();
-  if(!lines.length)return'<p class="hint">未有開場白句子，喺上面文字框一行打一句。</p>';
-  return lines.map(function(t,i){
-    var on=use[i]!==false;
-    return'<label class="script-use-row'+(on?"":" off")+'">'
-      +'<input type="checkbox" data-script-use="'+i+'" '+(on?"checked":"")
-      +' aria-label="用呢句開場白：'+esc(fill(t,"陳先生"))+'">'
-      +'<span class="tx">'+esc(fill(t,"陳先生"))+'</span></label>';
-  }).join("");
-}
-function scriptPreviewText(){
-  var lines=enabledScript();
-  return lines.length?fill(lines.map(function(x){return x.text}).join(" "),"陳先生"):"（冇啟用任何一句）";
-}
 function digits(p){return String(p||"").replace(/\D/g,"")}
 /* 把號碼整理成可撥打格式：0 開頭用預設區號補上 */
 function dialNumber(phone){
@@ -690,7 +625,7 @@ function addLeads(list,append){
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
   store.leads=append?store.leads.concat(leads):leads;
-  followUp=null;retryLead=null;lastDone=null;noteDraft="";cancelCountdown();store.winHold=null;store.paused=false;store.ended=false;save();
+  followUp=null;retryLead=null;lastDone=null;noteDraft="";store.winHold=null;store.paused=false;store.ended=false;save();
   return{added:leads.length,dup:skippedDup,hist:skippedHist};
 }
 /* ---------- Demo ---------- */
@@ -703,13 +638,13 @@ function startDemo(){
     ["林小姐","6012 3456"]];
   store.leads=demo.map(function(d,i){return{id:uid(),name:d[0],phone:d[1],note:"",outcome:"",callback:"",
     lastCall:"",calledAt:"",position:i+1,rowIndex:0,spreadsheetId:"",sheetTitle:"",pendingSync:false}});
-  followUp=null;retryLead=null;lastDone=null;simCalling=false;autoDial=null;cancelCountdown();clearRing();store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;view="dial";
+  followUp=null;retryLead=null;lastDone=null;simCalling=false;autoDial=null;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;view="dial";
   store.settings.autoNext=true; /* Demo 一定示範到自動撥打，唔受之前熄咗影響 */
   if(store.settings.ring)store.settings.ring.enabled=true;
   save();render();
   toast("Demo 模式：10 個假客，自動撥打已開，唔會真打");
 }
-function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=false;simCalling=false;autoDial=null;followUp=null;retryLead=null;cancelCountdown();clearRing();store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("已退出 Demo")}
+function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=false;simCalling=false;autoDial=null;followUp=null;retryLead=null;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("已退出 Demo")}
 /* ---------- 記錄結果 ---------- */
 /* 自動撥打目前隊頭：停頓倒數完先撥。回傳有冇排到，畀暫停／break 恢復共用，唔好卡住 */
 function maybeAutoDial(){
@@ -735,78 +670,10 @@ function afterRecord(lead){
   if(current()&&store.paused)toast("已記錄。而家暫停緊，唔會自動撥；㩒「繼續打」就會恢復自動撥打");
   else if(current()&&!store.settings.autoNext)toast("已記錄。自動撥打而家係關，㩒畫面「開啟自動撥打」先會自動打下一個");
 }
-function cancelCountdown(){if(countdown){clearInterval(countdown.timer);countdown=null}}
 function countCall(outcome,leadId){
   store.counters.calls++;
   if(outcome==="win")store.counters.wins++;
   lastCountedId=leadId;
-}
-function fmtClock(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+pad2(s%60)}
-function unlockAudio(){
-  try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    if(!window._ac)window._ac=new AC();
-    if(window._ac.state==="suspended")window._ac.resume();
-  }catch(e){}
-}
-function ringCfg(){return store.settings.ring}
-function ringLead(){
-  if(!store.ringing)return null;
-  var l=store.leads.filter(function(x){return x.id===store.ringing.leadId})[0];
-  return(l&&!l.outcome)?l:null;
-}
-function ringElapsed(){return store.ringing?Date.now()-store.ringing.startedAt:0}
-function ringRemainingMs(){return Math.max(0,(+ringCfg().seconds||15)*1000-ringElapsed())}
-function clearRing(){
-  if(ringTimer){clearInterval(ringTimer);ringTimer=null}
-  if(store.ringing){store.ringing=null;save()}
-}
-function startRing(lead){
-  if(!lead||!ringCfg().enabled||store.paused||store.ended||store.breakUntil||store.breakDone)return;
-  store.ringing={leadId:lead.id,startedAt:Date.now()};
-  save();ensureRingTimer();
-}
-function ensureRingTimer(){
-  if(ringTimer||!store.ringing)return;
-  ringTimer=setInterval(function(){
-    if(!store.ringing||!ringLead()){clearRing();return}
-    if(store.paused||store.ended||store.breakUntil||store.breakDone){clearRing();render();return}
-    var remain=ringRemainingMs();
-    if(remain<=0){
-      clearInterval(ringTimer);ringTimer=null;
-      try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}
-      if(view==="dial"&&!document.hidden)render();
-      return;
-    }
-    var el=document.getElementById("ring-remain");
-    if(el)el.textContent=Math.ceil(remain/1000);
-    else if(view==="dial"&&!document.hidden)render();
-  },250);
-}
-function ringButtonsHtml(){
-  var sec=+ringCfg().seconds||15;
-  return'<button class="btn pri" data-act="ring-answered" style="font-size:20px;padding:16px">✅ 有人聽 — 直接揀結果</button>'
-    +'<button class="btn" data-act="ring-noanswer" style="background:'+esc(outcomeColor("noanswer"))+';color:'+textOn(outcomeColor("noanswer"))+'">🟨 '
-    +esc(outcomeName("noanswer"))+'，去下一個</button>'
-    +'<button class="btn ghost" data-act="ring-wait">再等 '+sec+' 秒</button>'
-    +'<button class="btn ghost" data-act="ring-off">🔕 關閉呢個提示功能</button>';
-}
-function ringCardHtml(){
-  var l=ringLead();if(!l||ringRemainingMs()<=0)return"";
-  return'<section class="card ring-card" id="ring-card"><h2>⏱ 響鈴中：'+esc(l.name||"（冇稱呼）")+' '+esc(l.phone)+'</h2>'
-    +'<div class="ring-remain">剩 <span id="ring-remain">'+Math.ceil(ringRemainingMs()/1000)+'</span> 秒</div>'
-    +'<p class="mini">有人聽就㩒「✅ 有人聽」，即刻彈六個掣版面，唔使拉上拉落。網頁偵測唔到 SIMPlus 有冇人聽，亦唔可以代你 cut 線；冇人聽就先喺 SIMPlus cut 線，返嚟㩒下面個掣。</p>'
-    +'<div style="display:grid;gap:10px">'+ringButtonsHtml()+'</div></section>';
-}
-function ringOverlayHtml(){
-  var l=ringLead();
-  if(!l||ringRemainingMs()>0||store.winHold||store.paused||store.ended||store.breakUntil||store.breakDone)return"";
-  var sec=Math.floor(ringElapsed()/1000);
-  return'<div class="ring-overlay" role="alertdialog" aria-label="響鈴超時提示"><div class="ring-box">'
-    +'<h2>⏱ 響咗 '+sec+' 秒冇人聽？</h2>'
-    +'<p class="mini" style="font-size:15px">'+esc(l.name||"（冇稱呼）")+' · '+esc(l.phone)
-    +'<br>請先喺 SIMPlus cut 線，再㩒下面。網頁唔可以代你 cut 線，亦偵測唔到有冇人聽。</p>'
-    +ringButtonsHtml()
-    +'</div></div>';
 }
 function callUrl(phone){
   var t=String(store.settings.callLink||"").trim(),n=dialNumber(phone);
@@ -832,63 +699,19 @@ function dialNow(lead,isAuto){
   document.body.appendChild(a);a.click();
   setTimeout(function(){a.remove()},1000);
 }
-function startCountdown(lead,sec){
-  cancelCountdown();
-  var total=sec*1000,endAt=Date.now()+total;
-  countdown={leadId:lead.id,total:total,endAt:endAt,timer:null};
-  render();
-  countdown.timer=setInterval(function(){
-    if(!countdown)return;
-    var remain=endAt-Date.now();
-    if(remain<=0){
-      var id=countdown.leadId;cancelCountdown();
-      var l=store.leads.filter(function(x){return x.id===id})[0];
-      if(document.hidden||store.paused||store.ended||view!=="dial"){
-        autoDial=null;store.paused=true;save();render();toast("已暫停自動撥號，㩒「繼續打」恢復");return;
-      }
-      render();dialNow(l,true);return;
-    }
-    var num=document.getElementById("cd-num"),bar=document.getElementById("cd-bar");
-    if(num)num.textContent=Math.ceil(remain/1000);
-    if(bar)bar.style.width=Math.max(0,remain/total*100)+"%";
-  },80);
-}
-function pauseSession(){cancelCountdown();clearRing();autoDial=null;answeredLeadId=null;store.paused=true;save();render();toast("已暫停，唔會自動撥號")}
-function resumeSession(){
-  store.paused=false;save();view="dial";
-  if(maybeAutoDial())toast("已恢復");
-  else{render();toast(store.settings.autoNext?"已恢復，㩒「打出去」繼續":"已恢復。自動撥打係關，㩒畫面可以開啟")}
-}
 function winHoldLead(){
   if(!store.winHold)return null;
   var l=store.leads.filter(function(x){return x.id===store.winHold.leadId})[0];
   return(l&&l.outcome==="win")?l:null;
-}
-function winPauseNow(){
-  if(!winHoldLead())return;
-  store.winHold.paused=true;store.paused=true;
-  cancelCountdown();clearRing();autoDial=null;save();render();window.scrollTo(0,0);
-  toast("已暫停，唔會自動撥號；同上司傾完㩒 Resume");
 }
 function winContinue(){
   store.winHold=null;followUp=null;store.paused=false;save();view="dial";window.scrollTo(0,0);
   if(maybeAutoDial())toast("繼續打下一個");
   else{render();toast(current()?(store.settings.autoNext?"繼續打":"自動撥打係關，㩒「打出去」打下一個"):"呢批名單打完啦")}
 }
-function endSession(){
-  cancelCountdown();clearRing();autoDial=null;store.winHold=null;store.paused=false;store.ended=true;confirmKey="";
-  followUp=null;retryLead=null;simCalling=false;view="follow";save();render();
-  window.scrollTo(0,0);toast("今輪撥號已結束，去跟進客戶");
-}
-function startNewRound(){
-  cancelCountdown();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;view="dial";save();
-  window.scrollTo(0,0);
-  if(maybeAutoDial())toast("新一輪開始");
-  else{render();toast(store.settings.autoNext?"新一輪開始":"新一輪開始。自動撥打係關，㩒畫面可以開啟")}
-}
 function pickLead(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
-  cancelCountdown();clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
   noteDraft="";save();render();
   toast("已置頂："+(lead.name||lead.phone));
@@ -900,16 +723,9 @@ function applyOrder(ids){
   });
   save();
 }
-function moveLead(id,dir){
-  var p=pending(),idx=-1;
-  p.forEach(function(l,i){if(l.id===id)idx=i});
-  var j=idx+dir;if(idx<0||j<0||j>=p.length)return;
-  var t=p[idx];p[idx]=p[j];p[j]=t;
-  applyOrder(p.map(function(l){return l.id}));render();
-}
 function recordOutcome(outcome){
   var lead=current();if(!lead)return;
-  answeredLeadId=null;clearRing();
+  
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall(outcome,lead.id);
   if(noteDraft.trim())lead.note=noteDraft.trim();
@@ -922,7 +738,7 @@ function recordOutcome(outcome){
 }
 function setCallback(days,custom){
   var lead=current();if(!lead)return;
-  answeredLeadId=null;clearRing();
+  
   var when=custom||addDays(days);
   lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall("followup",lead.id);
@@ -934,7 +750,7 @@ function setCallback(days,custom){
   afterRecord(lead);
 }
 function undoLast(){
-  cancelCountdown();clearRing();autoDial=null;simCalling=false;
+  autoDial=null;simCalling=false;
   var lead=store.leads.filter(function(l){return l.id===lastDone})[0];
   if(!lead)return;
   if(lastCountedId===lead.id){
@@ -955,7 +771,7 @@ function resyncLead(lead){
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  lead.outcome="";lead.callback="";cancelCountdown(); /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  lead.outcome="";lead.callback=""; /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
@@ -1330,82 +1146,6 @@ function callbackBoxHtml(){
   });
   return h+"</section>";
 }
-function endCallBtnHtml(){
-  if(confirmKey==="end-call")
-    return'<button class="btn bad block" data-act="end-call">再㩒一次確認結束今輪撥號</button>';
-  return'<button class="btn bad" data-act="ask-confirm" data-k="end-call">⏹ 結束 Call</button>';
-}
-/* 撥號畫面一行講明自動撥打開定關；關咗一㩒開啟 */
-function autoStatusHtml(){
-  var sec=+store.settings.pauseSec;if(isNaN(sec))sec=3;
-  if(store.settings.autoNext)
-    return'<div class="auto-line on"><span>🔁 自動撥打：開'
-      +(store.paused?'（而家暫停緊，㩒「繼續打」恢復）'
-        :' — 㩒結果後停頓 '+sec+' 秒，自動打下一個')+'</span></div>';
-  return'<div class="auto-line off"><span>⏸ 自動撥打：關 — 㩒結果唔會自動打下一個</span>'
-    +'<button class="btn pri" data-act="enable-auto">開啟自動撥打</button></div>';
-}
-/* 自動撥出之後明確顯示打緊邊個，唔好靜靜雞跳去下一個 */
-function autoBannerHtml(){
-  if(!autoDial)return"";
-  var lead=store.leads.filter(function(l){return l.id===autoDial.leadId})[0];
-  if(!lead||lead.outcome)return"";
-  return'<section class="card auto-banner"><h2>📞 自動撥打緊下一個：'
-    +esc(autoDial.name||"（冇稱呼）")+' '+esc(autoDial.phone)+'</h2>'
-    +'<p class="mini" style="font-weight:800">'
-    +(store.demo?'Demo 模擬撥打中，唔會真打。響鈴倒數喺下面；有人聽就㩒「✅ 有人聽」彈六個掣，冇人聽就等倒數完㩒「'
-        +esc(outcomeName("noanswer"))+'，去下一個」。'
-      :'已自動撥出，經 SIMPlus 通話中。Cut 線返嚟㩒結果，停頓倒數後會再自動打下一個。')
-    +'</p></section>';
-}
-function countdownHtml(){
-  if(!countdown)return"";
-  var lead=store.leads.filter(function(l){return l.id===countdown.leadId})[0]||current();
-  if(!lead)return"";
-  var remain=Math.max(0,countdown.endAt-Date.now());
-  return'<section class="card countdown"><p class="mini" style="font-weight:900;font-size:16px">📞 倒數完自動撥打下一個</p>'
-    +'<div class="cd-num" id="cd-num">'+Math.ceil(remain/1000)+'</div>'
-    +'<div class="progress"><i id="cd-bar" style="width:'+(remain/countdown.total*100)+'%"></i></div>'
-    +'<div class="big-name" style="font-size:34px;margin-top:8px">'+esc(lead.name||"（冇稱呼）")+'</div>'
-    +'<p class="big-phone">'+esc(lead.phone)+'</p>'
-    +'<div class="row" style="margin-top:12px"><button class="btn pri" data-act="cd-now">立即打</button>'
-    +'<button class="btn blue" data-act="cd-pause">⏸ 暫停</button>'
-    +'<button class="btn ghost" data-act="cd-skip">跳過呢個</button></div>'
-    +'<p class="hint">唔使再㩒「打出去」：倒數完會自動撥俾呢個客'
-    +(store.demo?'（Demo 只模擬，唔會真打）':'（經 SIMPlus 撥出，iPhone 彈確認就㩒通話）')
-    +'。停頓秒數可喺設定調校（0–10 秒）。</p></section>';
-}
-/* 接通版面：有人聽即全屏彈出，一屏睇晒六個掣，唔使拉上拉落 */
-function openAnswered(){
-  var lead=current();if(!lead)return;
-  clearRing();answeredLeadId=lead.id;ensureTicks(lead);render();
-}
-function answeredHtml(){
-  if(!answeredLeadId)return"";
-  var lead=current();
-  if(!lead||lead.id!==answeredLeadId||store.winHold||store.paused||store.ended||store.breakUntil||store.breakDone||countdown){
-    answeredLeadId=null;return"";
-  }
-  var scriptOn=store.settings.scriptEnabled!==false;
-  return'<div class="answered-overlay'+(scriptOn?"":" no-script")+'" role="dialog" aria-label="接通版面，揀通話結果">'
-    +'<div class="answered-top"><button class="answered-back" data-act="answered-back">← 返回</button>'
-    +'<span class="ttl">✅ 接通中</span>'+scriptToggleHtml()+'</div>'
-    +'<div class="answered-head"><div class="nm">'+esc(lead.name||"（冇稱呼）")+'</div>'
-    +'<div class="ph">'+esc(lead.phone)+'</div>'
-    +(!scriptOn&&lead.note?'<p class="mini" style="margin:4px 0 0">備註：'+esc(lead.note)+'</p>':"")
-    +(!scriptOn&&lead.callback?'<p class="mini" style="margin:2px 0 0">回電排程：'+esc(lead.callback.slice(0,16).replace("T"," "))+'</p>':"")
-    +'</div>'
-    +(scriptOn?'<div class="answered-script" id="answered-script">'+scriptHtml(lead)
-      +(lead.note?'<p class="mini" style="margin-top:8px">備註：'+esc(lead.note)+'</p>':"")
-      +(lead.callback?'<p class="mini">回電排程：'+esc(lead.callback.slice(0,16).replace("T"," "))+'</p>':"")
-      +'</div>':"")
-    +'<div class="answered-note"><input type="text" id="note-answered" maxlength="500" '
-    +'placeholder="備註（㩒結果時一齊儲存）" value="'+esc(noteDraft)+'" aria-label="備註"></div>'
-    +'<div class="answered-outcomes">'+outcomeDefs().map(function(o,i){
-        return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)
-          +';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")
-    +'</div></div>';
-}
 function winHoldHtml(){
   var l=winHoldLead();if(!l)return"";
   var paused=!!store.winHold.paused;
@@ -1428,17 +1168,6 @@ function winHoldHtml(){
     +'</div>'
     +(lastDone?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="undo">復原上一筆</button></div>':"")
     +'</section>';
-}
-function scriptPopHtml(){
-  if(!scriptOpen||view!=="dial")return"";
-  var lead=current();if(!lead)return"";
-  return'<div class="script-pop" data-act="script-close"><div class="script-pop-box">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
-    +'<h2 style="margin:0">📜 開場白 — '+esc(lead.name||"（冇稱呼）")+'</h2>'
-    +'<button class="btn ghost" data-act="script-close" style="flex:0 0 auto">✕ 關閉</button></div>'
-    +scriptToggleHtml()+scriptHtml(lead)
-    +'<button class="btn pri block" data-act="script-close" style="margin-top:12px">睇完，返去打電話</button>'
-    +'</div></div>';
 }
 function cbDateOpts(){
   var out="",wd=["日","一","二","三","四","五","六"];
@@ -1771,14 +1500,6 @@ function confirmBtn(key,label,act){
   return'<button class="btn '+(key==="clear-all"?"bad":"ghost")+' block" data-act="ask-confirm" data-k="'+key+'" style="margin-top:10px">'+label+'</button>';
 }
 var CC_LIST=[["+66","泰國"],["+852","香港"],["+853","澳門"],["+86","中國"],["+886","台灣"],["+60","馬來西亞"],["+65","新加坡"],["+84","越南"],["+63","菲律賓"],["+62","印尼"],["+855","柬埔寨"],["+856","老撾"],["+95","緬甸"],["+81","日本"],["+82","韓國"],["+91","印度"],["+61","澳洲"],["+44","英國"],["+1","美國／加拿大"]];
-function ccSelectHtml(cc){
-  var known=CC_LIST.some(function(c){return c[0]===cc});
-  var h='<label class="f" for="set-cc-select">預設國家區號（剔選）</label><select id="set-cc-select">'
-    +CC_LIST.map(function(c){return'<option value="'+c[0]+'"'+(cc===c[0]?" selected":"")+'>'+c[1]+' '+c[0]+'</option>'}).join("")
-    +'<option value="custom"'+(known?"":" selected")+'>其他（自己填）</option></select>';
-  if(!known)h+='<input type="tel" id="set-cc" maxlength="6" value="'+esc(cc)+'" placeholder="+66" style="margin-top:8px">';
-  return h+'<p class="hint">電話以 0 開頭時會用呢個區號補上，而家揀咗 <b>'+esc(cc)+'</b>。</p>';
-}
 function settingsHtml(){
   var s=store.settings,g=store.google,ps=(s.pauseSec==null?3:+s.pauseSec);
   var defs=outcomeDefs();
@@ -1809,7 +1530,12 @@ function settingsHtml(){
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
-function deployHtml(){return""}
+function cancelCountdown(){}
+function clearRing(){}
+function ringCfg(){return{enabled:false,seconds:15}}
+function ringLead(){return null}
+function pauseSession(){}function resumeSession(){}function endSession(){}function startNewRound(){}
+function winPauseNow(){}function openAnswered(){}function moveLead(){}
 function render(){
   document.body.style.overflow=(view==="dial")?"hidden":"";
   document.documentElement.style.overflow=(view==="dial")?"hidden":"";
@@ -1825,11 +1551,6 @@ function render(){
     return'<button data-act="tab" data-v="'+t[0]+'" class="'+(view===t[0]?"on":"")+'">'+t[2]+t[1]+'</button>'}).join("");
   var app=document.getElementById("app");
   app.innerHTML=view==="dial"?dialHtml():view==="order"?orderHtml():view==="follow"?followPageHtml():view==="import"?importHtml():view==="report"?reportHtml():settingsHtml();
-  var ansHtml=view==="dial"?answeredHtml():"";
-  if(ansHtml)app.innerHTML+=ansHtml;
-  app.innerHTML+=scriptPopHtml();
-  document.body.classList.toggle("answered-open",!!ansHtml);
-  document.getElementById("deploy").innerHTML=deployHtml();
   if(view==="settings")initSettingsCollapse();
   if(view==="order")initOrderCollapse();
 }
@@ -1876,8 +1597,8 @@ document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.getAttribute("data-act"),id=el.getAttribute("data-id");
   if(act==="tab"){
-    answeredLeadId=null;
-    if(countdown){cancelCountdown();autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
+    
+    if(countdown){autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
     view=el.getAttribute("data-v");confirmKey="";render();window.scrollTo(0,0);
   }
   else if(act==="go-dial"){view="dial";render();window.scrollTo(0,0)}
@@ -1890,12 +1611,12 @@ document.addEventListener("click",function(e){
   }
   else if(act==="cd-now"){
     var cl=countdown?store.leads.filter(function(x){return x.id===countdown.leadId})[0]:current();
-    cancelCountdown();render();dialNow(cl,true);
+    render();dialNow(cl,true);
   }
-  else if(act==="cd-pause"){cancelCountdown();autoDial=null;store.paused=true;save();render();toast("已暫停，停喺呢個客；㩒「繼續打」會恢復自動撥打")}
+  else if(act==="cd-pause"){autoDial=null;store.paused=true;save();render();toast("已暫停，停喺呢個客；㩒「繼續打」會恢復自動撥打")}
   else if(act==="cd-skip"){
     var sl=countdown?store.leads.filter(function(x){return x.id===countdown.leadId})[0]:current();
-    cancelCountdown();
+    
     if(sl){sl.position=maxPos()+1;noteDraft="";save();toast("已跳過，排去最後："+(sl.name||sl.phone))}
     var sn=current(),ssec=+store.settings.pauseSec;if(isNaN(ssec))ssec=3;
     if(sn&&store.settings.autoNext&&!store.paused&&ssec>0)startCountdown(sn,ssec);else render();
@@ -1950,7 +1671,7 @@ document.addEventListener("click",function(e){
   else if(act==="call-out"){autoDial=null}
   else if(act==="sim-call"){autoDial=null;simCalling=true;render();toast("模擬撥號中…（Demo，唔會真打）")}
   else if(act==="ring-noanswer"){
-    var rl2=ringLead();clearRing();
+    var rl2=ringLead();
     if(rl2&&current()&&current().id===rl2.id)recordOutcome("noanswer");
     else render();
   }
@@ -1960,8 +1681,8 @@ document.addEventListener("click",function(e){
     location.href=location.pathname+"?v="+Date.now();
   }
   else if(act==="script-open"){scriptOpen=true;render()}
-  else if(act==="script-close"){scriptOpen=false;render()}
-  else if(act==="answered-back"){answeredLeadId=null;render();toast("返去撥號畫面，未記錄結果")}
+  else if(act==="script-close"){render()}
+  else if(act==="answered-back"){render();toast("返去撥號畫面，未記錄結果")}
   else if(act==="script-tick"){
     var tl=current();if(tl){
       ensureTicks(tl);
@@ -1975,11 +1696,11 @@ document.addEventListener("click",function(e){
     }
   }
   else if(act==="redial"){
-    var rl3=ringLead()||current();clearRing();
+    var rl3=ringLead()||current();
     if(rl3){toast("重新致電："+(rl3.name?rl3.name+" ":"")+rl3.phone);dialNow(rl3,false)}
   }
   else if(act==="ring-off"){
-    store.settings.ring.enabled=false;clearRing();save();render();
+    store.settings.ring.enabled=false;save();render();
     toast("響鈴超時提示已關閉，設定入面可以開返");
   }
   else if(act==="ring-wait"){
@@ -1994,7 +1715,7 @@ document.addEventListener("click",function(e){
     setCallback(0,dv+"T"+tv);
   }
   else if(act==="skip"){
-    var lead=current();if(lead){clearRing();autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
+    var lead=current();if(lead){autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
   }
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText(dialNumber(c.phone),"號碼已複製")}
@@ -2019,7 +1740,7 @@ document.addEventListener("click",function(e){
     if(!sel.length){toast("未剔選任何電話");return}
     var p2=pending(),minPos=p2.length?Math.min.apply(null,p2.map(function(l){return l.position})):1;
     sel.forEach(function(l,i){l.position=minPos-sel.length+i;l.outcome="";l.callback=""});
-    selectedDone={};cancelCountdown();clearRing();autoDial=null;store.winHold=null;
+    selectedDone={};autoDial=null;store.winHold=null;
     store.ended=false;store.paused=false;simCalling=false;save();
     view="dial";render();toast("已排隊頭："+sel.length+" 個");
   }
@@ -2086,10 +1807,10 @@ document.addEventListener("click",function(e){
     save();render();toast(gConfigured()?"管理員設定已儲存，去「名單」登入試吓":"已儲存（仲有欄位未填）");
   }
   else if(act==="ask-confirm"){confirmKey=el.getAttribute("data-k");render()}
-  else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";followUp=null;retryLead=null;lastDone=null;confirmKey="";cancelCountdown();clearRing();autoDial=null;simCalling=false;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("名單已清除")}
+  else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";followUp=null;retryLead=null;lastDone=null;confirmKey="";autoDial=null;simCalling=false;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("名單已清除")}
   else if(act==="clear-history"){store.history={};confirmKey="";save();render();toast("打過嘅號碼記錄已清除")}
   else if(act==="clear-all"){
-    store=emptyStore();gToken="";gTabs=[];gHeaders=[];gRows=[];gMsg="";importRows=[];importMapping=null;importSource="";followUp=null;retryLead=null;lastDone=null;confirmKey="";cancelCountdown();
+    store=emptyStore();gToken="";gTabs=[];gHeaders=[];gRows=[];gMsg="";importRows=[];importMapping=null;importSource="";followUp=null;retryLead=null;lastDone=null;confirmKey="";
     save();view="dial";render();toast("全部本機資料已清除");
   }
 });
@@ -2154,7 +1875,7 @@ document.addEventListener("change",function(e){
   else if(id==="set-break-calls"){store.settings.break.callEvery=Math.max(1,Math.min(10000,Math.round(+e.target.value)||100));save();render();toast("每打 "+store.settings.break.callEvery+" 個 call break")}
   else if(id==="set-break-wins"){store.settings.break.winEvery=Math.max(1,Math.min(1000,Math.round(+e.target.value)||10));save();render();toast("每上 "+store.settings.break.winEvery+" 個客 break")}
   else if(id==="set-break-mins"){store.settings.break.minutes=Math.max(1,Math.min(120,Math.round(+e.target.value)||5));save();render();toast("Break "+store.settings.break.minutes+" 分鐘")}
-  else if(id==="set-ring-enabled"){store.settings.ring.enabled=e.target.checked;if(!e.target.checked)clearRing();save();render();toast(e.target.checked?"響鈴超時提示已開":"響鈴超時提示已關")}
+  else if(id==="set-ring-enabled"){store.settings.ring.enabled=e.target.checked;if(!e.target.checked)save();render();toast(e.target.checked?"響鈴超時提示已開":"響鈴超時提示已關")}
   else if(id==="set-ring-seconds"){store.settings.ring.seconds=Math.max(5,Math.min(60,Math.round(+e.target.value)||15));save();render();toast("響鈴 "+store.settings.ring.seconds+" 秒冇人聽就提示")}
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-name")){
     var nd2=outcomeDefs().filter(function(o){return o.id===e.target.getAttribute("data-oc-name")})[0];
@@ -2288,17 +2009,17 @@ document.addEventListener("touchend",function(e){
   var idx=order.indexOf(view);if(idx<0)return;
   var next=dx<0?idx+1:idx-1;if(next<0||next>=order.length)return;
   suppressClickUntil=Date.now()+400;
-  if(countdown){cancelCountdown();autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
+  if(countdown){autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
   view=order[next];confirmKey="";render();window.scrollTo(0,0);
 },{passive:true});
 document.addEventListener("visibilitychange",function(){
   if(document.hidden||!store.ringing)return;
-  if(!ringLead()||store.paused||store.ended||store.breakUntil||store.breakDone){clearRing();return}
+  if(!ringLead()||store.paused||store.ended||store.breakUntil||store.breakDone){return}
   ensureRingTimer();
   if(view==="dial")render();
 });
 render();
-store.ringing=null;
+
 </script>
 </body>
 </html>
