@@ -300,7 +300,7 @@ var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastC
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var answeredLeadId=null; /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
-var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
+var gToken=(store.google&&store.google.token)||"", gTokenExp=(store.google&&store.google.tokenExp)||0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
 var importDone=null; /* 匯入完成確認畫面，㩒確認先入打電話版面 */
 var importStartRow=0; /* 手動匯入由第幾行開始，0=自動 */
@@ -1090,13 +1090,14 @@ function gLogin(){
         callback:function(resp){
           if(resp.error){rej(new Error("Google 登入失敗："+resp.error));return}
           gToken=resp.access_token;gTokenExp=Date.now()+(resp.expires_in||3600)*1000;
+          store.google.token=gToken;store.google.tokenExp=gTokenExp;save();
           fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+gToken}})
             .then(function(r){return r.json()}).then(function(u){
               store.google.email=u.email||"";save();res();
             }).catch(function(){res()});
         },
         error_callback:function(e){rej(new Error("Google 登入取消或失敗"))}});
-      client.requestAccessToken({prompt:gValid()?"":"consent"});
+      client.requestAccessToken(g.email?{prompt:"",hint:g.email}:{prompt:"consent"}); /* 登入過就靜默續期，唔使次次授權 */
     });
   });
 }
@@ -1321,7 +1322,7 @@ function syncAll(){
 }
 function gLogout(){
   if(gToken&&window.google&&google.accounts)google.accounts.oauth2.revoke(gToken,function(){});
-  gToken="";gTokenExp=0;store.google.email="";save();gSetMsg("已登出 Google");render();
+  gToken="";gTokenExp=0;store.google.email="";store.google.token="";store.google.tokenExp=0;save();gSetMsg("已登出 Google");render();
 }
 /* ---------- 畫面 ---------- */
 var ICONS={
@@ -1666,7 +1667,7 @@ function googleCardHtml(){
     h+='<p class="mini">Google 連接未設定好，請聯絡管理員（手動匯入照用得）。</p></section>';
     return h;
   }
-  h+='<p class="mini">'+(store.google.email?"已登入："+esc(store.google.email):"用你自己 Google 帳戶登入，只會存取你親手揀嗰份檔案。")+'</p>'
+  h+='<p class="mini">'+(store.google.email?"已登入："+esc(store.google.email)+"（登入資料已保存喺呢部機，開返唔使再登入；揀過嘅 Sheets 同欄位都會記住）":"用你自己 Google 帳戶登入，只會存取你親手揀嗰份檔案。登入一次之後會保存喺呢部機。")+'</p>'
     +'<div class="row"><button class="btn pri" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"處理中…":"登入並揀 Sheets 檔案")+'</button>'
     +(store.google.email?'<button class="btn ghost" data-act="g-logout" style="flex:0 0 auto">登出</button>':"")+'</div>';
   if(g.spreadsheetId){
