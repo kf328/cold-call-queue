@@ -302,7 +302,7 @@ var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好�
 var answeredLeadId=null;
 var scriptOpen=false; /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
-var gToken=(store.google&&store.google.token)||"", gTokenExp=(store.google&&store.google.tokenExp)||0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
+var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
 var importDone=null; /* 匯入完成確認畫面，㩒確認先入打電話版面 */
 var importStartRow=0; /* 手動匯入由第幾行開始，0=自動 */
@@ -317,6 +317,7 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:f
   google:{clientId:"808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com",apiKey:"AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE",appId:"808867226350",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
     mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
+gToken=(store.google&&store.google.token)||"";gTokenExp=(store.google&&store.google.tokenExp)||0;
 if(!store.google.clientId)store.google.clientId="808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com";
 if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE";
 if(!store.google.appId)store.google.appId="808867226350";
@@ -1516,7 +1517,7 @@ function winHoldHtml(){
 function scriptPopHtml(){
   if(!scriptOpen||view!=="dial")return"";
   var lead=current();if(!lead)return"";
-  return'<div class="script-pop" data-act="script-close"><div class="script-pop-box" onclick="event.stopPropagation()">'
+  return'<div class="script-pop" data-act="script-close"><div class="script-pop-box">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
     +'<h2 style="margin:0">📜 開場白 — '+esc(lead.name||"（冇稱呼）")+'</h2>'
     +'<button class="btn ghost" data-act="script-close" style="flex:0 0 auto">✕ 關閉</button></div>'
