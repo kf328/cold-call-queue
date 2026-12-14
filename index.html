@@ -298,7 +298,7 @@ var OLD_DEF_SCRIPT="你好{稱呼}，唔好意思打擾你少少時間，我想�
 var DEF_SCRIPT="你好{稱呼}，唔好意思打擾你少少時間。\n我想同你介紹一樣嘢。\n啱唔啱聽一分鐘？";
 var DEF_MSG="你好{稱呼}，多謝你頭先接聽。我係頭先打俾你嗰位，資料喺度，你慢慢睇，有咩問題隨時搵我。";
 var view="dial", toastTimer=null, confirmKey="", followUp=null, retryLead=null, lastDone=null;
-var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", simCalling=false;
+var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
 var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var answeredLeadId=null;
@@ -1639,6 +1639,7 @@ function orderHtml(){
     +'<p class="mini">拖曳 ☰ 手柄或者用 ↑↓ 排打嘅次序，排好即刻儲存，重新整理都唔會唔見；㩒「揀佢打」即刻以嗰個客做目前客戶。左右滑動可以切換版面。</p>'
     +'<input type="search" id="order-search" placeholder="搜尋稱呼或電話…" value="'+esc(orderSearchDraft)+'" aria-label="搜尋待打客戶">'
     +(q?'<p class="hint">搜尋中唔可以拖曳排序，清除搜尋先排次序；「揀佢打」照用得。</p>':"")
+    +confirmBtn("clear-list-order","🗑 一鍵清除成份名單","clear-list")
     +'<div id="order-list">'
     +list.map(function(l){
       var idx=pend.indexOf(l);
@@ -1665,6 +1666,8 @@ function orderHtml(){
   }else done.sort(function(a,b){return String(b.calledAt||"").localeCompare(String(a.calledAt||""))});
   if(done.length){
     var selN=done.filter(function(l){return l.outcome!=="win"&&selectedDone[l.id]}).length;
+    var dq=doneSearchDraft.trim().toLowerCase();
+    var doneList=done.filter(function(l){return!dq||(l.name+" "+l.phone).toLowerCase().indexOf(dq)>=0});
     h+='<section class="card"><h2>已打完（'+done.length+' 個）</h2>'
       +'<div class="row" style="margin-bottom:10px">'
       +'<button class="btn '+(orderSort==="result"?"pri":"ghost")+'" data-act="order-sort" data-v="result">按結果排</button>'
@@ -1673,8 +1676,10 @@ function orderHtml(){
       +'<button class="btn ghost" data-act="done-select-all">全剔（非上客）</button>'
       +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
       +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>放入隊頭再打（'+selN+'）</button></div>'
+      +'<input type="search" id="done-search" placeholder="搜尋已打完稱呼或電話…" value="'+esc(doneSearchDraft)+'" aria-label="搜尋已打完客戶" style="margin-bottom:10px">'
       +'<p class="mini">除咗上客，其餘可以剔選一次過放入隊頭再打，或者逐個㩒「隊頭再打」。打完㩒新結果會 update 返同一行 Sheets。</p>'
-      +done.map(function(l){
+      +(doneList.length===0?'<p class="hint">搵唔到已打完客戶。</p>':"")
+      +doneList.map(function(l){
         var oc=outcomeColor(l.outcome),win=l.outcome==="win";
         return'<div class="lead-row">'
           +(win?'<span style="width:26px;flex:none"></span>'
@@ -2248,7 +2253,7 @@ document.addEventListener("click",function(e){
     save();render();toast(gConfigured()?"管理員設定已儲存，去「名單」登入試吓":"已儲存（仲有欄位未填）");
   }
   else if(act==="ask-confirm"){confirmKey=el.getAttribute("data-k");render()}
-  else if(act==="clear-list"){store.leads=[];followUp=null;retryLead=null;lastDone=null;confirmKey="";cancelCountdown();clearRing();autoDial=null;simCalling=false;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("名單已清除")}
+  else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";followUp=null;retryLead=null;lastDone=null;confirmKey="";cancelCountdown();clearRing();autoDial=null;simCalling=false;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("名單已清除")}
   else if(act==="clear-history"){store.history={};confirmKey="";save();render();toast("打過嘅號碼記錄已清除")}
   else if(act==="clear-all"){
     store=emptyStore();gToken="";gTabs=[];gHeaders=[];gRows=[];gMsg="";importRows=[];importMapping=null;importSource="";followUp=null;retryLead=null;lastDone=null;confirmKey="";cancelCountdown();
@@ -2262,6 +2267,9 @@ document.addEventListener("input",function(e){
   else if(id==="order-search"){orderSearchDraft=e.target.value;
     var pos2=e.target.selectionStart;render();
     var s2=document.getElementById("order-search");if(s2){s2.focus();try{s2.setSelectionRange(pos2,pos2)}catch(err){}}}
+  else if(id==="done-search"){doneSearchDraft=e.target.value;
+    var pos3=e.target.selectionStart;render();
+    var s3=document.getElementById("done-search");if(s3){s3.focus();try{s3.setSelectionRange(pos3,pos3)}catch(err){}}}
   else if(id==="search"){searchDraft=e.target.value;
     var pos=e.target.selectionStart;render();
     var s=document.getElementById("search");if(s){s.focus();try{s.setSelectionRange(pos,pos)}catch(err){}}}
