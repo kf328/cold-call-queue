@@ -1240,29 +1240,35 @@ function leadMapping(lead){
   }
   return lead.mapping;
 }
-/* 確保 Sheets 有結果/備註/回電/最後通話欄：冇就插入喺稱呼/電話欄正隔籬（最靠近），
-   原有欄位向右移唔會被覆蓋；之前自動加到好遠嘅會搬返埋嚟 */
+/* 四欄排序：時間（最後通話）→ 結果 → 備註 remark → 回電日期，同一行 display，
+   插入喺稱呼/電話欄正隔籬；舊排序/加到好遠嘅自動搬返啱位啱序 */
 function ensureColumns(lead){
   var m=leadMapping(lead);
-  var need=[["result","結果"],["note","備註"],["callback","回電日期"],["lastCall","最後通話"]];
+  var need=[["lastCall","最後通話"],["result","結果"],["note","備註"],["callback","回電日期"]];
   var missing=need.filter(function(n){return m[n[0]]<0});
-  var nearCol=Math.max(m.name,m.phone)+1; /* 稱呼/電話之後第一欄 */
+  var nearCol=Math.max(m.name,m.phone)+1;
   var headerRow=lead.headerRow==null?1:lead.headerRow;
   var title=lead.sheetTitle||store.google.sheetTitle;
+  var base="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId);
   function writeHeaders(cols){
     if(headerRow<=0)return Promise.resolve();
     var data=cols.map(function(c){return{range:rangeOf(title,colLetter(c[0])+headerRow),values:[[c[1]]]}});
-    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"/values:batchUpdate",
+    return gApi(base+"/values:batchUpdate",
       {method:"POST",body:JSON.stringify({valueInputOption:"USER_ENTERED",data:data})});
   }
   function insertCols(at,count){
     return resolveSheetId(lead).then(function(sheetId){
       if(sheetId==null)throw new Error("搵唔到分頁 ID，無法插入欄位");
-      return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",
+      return gApi(base+":batchUpdate",
         {method:"POST",body:JSON.stringify({requests:[{insertDimension:{
           range:{sheetId:sheetId,dimension:"COLUMNS",startIndex:at,endIndex:at+count},
           inheritFromBefore:at>0}}]})});
     });
+  }
+  function permute(vals,oldCols){ /* vals 每行按 oldCols 次序，轉做 need 次序 */
+    return vals.map(function(row){
+      return need.map(function(n){
+        var i=oldCols.indexOf(m[n[0]]);return i>=0?(row[i]||""):"";});});
   }
   if(missing.length){
     return insertCols(nearCol,missing.length).then(function(){
@@ -1273,32 +1279,46 @@ function ensureColumns(lead){
       return writeHeaders(cols);
     });
   }
-  /* 四欄齊但之前加到好遠（連續四欄、離電話欄好遠）：搬返去電話欄隔籬 */
-  var far=m.result>nearCol+3&&m.note===m.result+1&&m.callback===m.result+2&&m.lastCall===m.result+3;
-  if(!far)return Promise.resolve();
-  var oldStart=m.result;
+  var cols4=need.map(function(n){return m[n[0]]});
+  var start=Math.min.apply(null,cols4),sorted=cols4.slice().sort(function(a,b){return a-b});
+  var contiguous=sorted[3]-sorted[0]===3;
+  if(!contiguous)return Promise.resolve(); /* 用家自己揀嘅散欄唔郁 */
+  var inOrder=need.every(function(n,i){return m[n[0]]===start+i});
+  var far=start>nearCol+3;
+  if(inOrder&&!far)return Promise.resolve();
+  var oldCols=sorted.slice();
+  if(!far){ /* 原地轉序 */
+    var rng0=rangeOf(title,colLetter(start)+":"+colLetter(start+3));
+    return gApi(base+"/values/"+encodeURIComponent(rng0)).then(function(d){
+      var vals=permute(d.values||[],oldCols);
+      need.forEach(function(n,i){m[n[0]]=start+i});
+      saveSheetMapping(lead.spreadsheetId,lead.sheetTitle,m,headerRow,true);save();
+      if(!vals.length)return writeHeaders(need.map(function(n,i){return[start+i,n[1]]}));
+      return gApi(base+"/values:batchUpdate",
+        {method:"POST",body:JSON.stringify({valueInputOption:"USER_ENTERED",
+          data:[{range:rangeOf(title,colLetter(start)+"1"),values:vals}]})});
+    });
+  }
+  /* 搬返電話欄隔籬兼轉序 */
   return insertCols(nearCol,4).then(function(){
-    var shifted=oldStart+4; /* 插入後舊欄向右移 4 */
+    var shifted=start+4;
     var rng=rangeOf(title,colLetter(shifted)+":"+colLetter(shifted+3));
-    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+
-      "/values/"+encodeURIComponent(rng)).then(function(d){
-      var vals=d.values||[];
-      var write=vals.length?gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"/values:batchUpdate",
+    return gApi(base+"/values/"+encodeURIComponent(rng)).then(function(d){
+      var vals=permute(d.values||[],oldCols);
+      var write=vals.length?gApi(base+"/values:batchUpdate",
         {method:"POST",body:JSON.stringify({valueInputOption:"USER_ENTERED",
           data:[{range:rangeOf(title,colLetter(nearCol)+"1"),values:vals}]})}):Promise.resolve();
       return write.then(function(){
         return resolveSheetId(lead).then(function(sheetId){
-          return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",
+          return gApi(base+":batchUpdate",
             {method:"POST",body:JSON.stringify({requests:[{deleteDimension:{
               range:{sheetId:sheetId,dimension:"COLUMNS",startIndex:shifted,endIndex:shifted+4}}}]})});
         });
       });
     }).then(function(){
       Object.keys(m).forEach(function(k){
-        if(m[k]>=oldStart+4)m[k]-=0; /* 插入+4 再刪除舊4欄，遠處欄位位置不變 */
-        else if(m[k]>=nearCol&&m[k]<oldStart)m[k]+=4;
-      });
-      m.result=nearCol;m.note=nearCol+1;m.callback=nearCol+2;m.lastCall=nearCol+3;
+        if(m[k]>=nearCol&&m[k]<start)m[k]+=4;});
+      need.forEach(function(n,i){m[n[0]]=nearCol+i});
       saveSheetMapping(lead.spreadsheetId,lead.sheetTitle,m,headerRow,true);save();
     });
   });
@@ -1748,7 +1768,7 @@ function googleCardHtml(){
         +'<span>跳過已有結果嘅行<small>結果欄已經係六種回覆之一嘅行唔入隊</small></span></label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
-        +'<p class="hint">打完㩒結果，狀態／備註／回電日期／最後通話時間各自寫入自己嗰欄（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
+        +'<p class="hint">打完㩒結果，最後通話時間／結果／備註／回電日期跟呢個排序各自寫入自己嗰欄、同一行顯示（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
     }
   }
   return h+"</section>";
