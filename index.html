@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Cold Call 排隊器</title>
@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
+body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--ink);
   font-family:"Noto Sans TC","PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -81,7 +81,7 @@ input[type=datetime-local]{height:52px}
 .big-phone{font-size:26px;font-weight:700;color:var(--dim);letter-spacing:.03em;margin:0 0 4px}
 .script{background:var(--pri-soft);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.65;margin:14px 0;font-weight:600}
 .script .tag{display:block;font-size:12px;font-weight:800;color:var(--pri);margin-bottom:4px}
-.call-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;
+.call-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 4px;min-height:58px;touch-action:manipulation;
   border-radius:18px;background:var(--pri);color:var(--pri-ink);font-size:20px;font-weight:900;text-decoration:none;min-height:54px}
 .call-btn svg{width:28px;height:28px;fill:currentColor}
 .call-btn.sim{background:var(--acc)}
@@ -303,7 +303,7 @@ var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastC
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var answeredLeadId=null;
 var scriptOpen=false;
-var orderSort="time", selectedDone={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
+var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
@@ -1416,14 +1416,14 @@ function winHoldHtml(){
     +'<div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
     +'<p class="ph">'+esc(l.phone)+'</p>'
     +(l.note?'<p class="mini">備註：'+esc(l.note)+'</p>':"")
-    +'<p class="mini" style="font-weight:900;font-size:16px">今日已上客 '+winsToday+' 個'
-    +(nxt?" · 下一個："+esc(nxt.name||"（冇稱呼）")+" "+esc(nxt.phone):" · 呢批名單打完")+'</p>'
-    +'<div class="row" style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href="https://signal.me/#p/'+esc(dialNumber(l.phone))+'">Signal 跟進</a></div>'
+    +'<p class="mini" style="font-weight:900;font-size:16px;margin-bottom:0">今日已上客 '+winsToday+' 個</p>'
+    +'<p class="mini" style="font-weight:900;font-size:16px;margin-top:2px">'
+    +(nxt?"下一個："+esc(nxt.name||"（冇稱呼）")+" "+esc(nxt.phone):"呢批名單打完")+'</p>'
+    +'<div class="row" style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href="sgnl://">Signal 跟進</a></div>'
     +'<div class="win-actions">'
     +'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>'
     +'</div>'
-    +'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="go-follow">去跟進客戶</button>'
-    +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")+'</div>'
+    +(lastDone?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="undo">復原上一筆</button></div>':"")
     +'</section>';
 }
 function scriptPopHtml(){
@@ -1496,7 +1496,6 @@ function dialHtml(){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
     +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
-    +'<button class="btn ghost" data-act="skip">跳過，排去最後</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
@@ -1521,24 +1520,29 @@ function orderHtml(){
   var q=orderSearchDraft.trim().toLowerCase();
   var list=pend.filter(function(l){return!q||(l.name+" "+l.phone).toLowerCase().indexOf(q)>=0});
   h+='<section class="card"><h2>名單次序（待打 '+pend.length+' 個）</h2>'
-    +'<p class="mini">拖曳 ☰ 手柄或者用 ↑↓ 排打嘅次序，排好即刻儲存，重新整理都唔會唔見；㩒「置頂」排去隊頭。左右滑動可以切換版面。</p>'
+    +'<p class="mini">拖曳 ☰ 手柄排打嘅次序，排好即刻儲存，重新整理都唔會唔見；㩒「置頂」排去隊頭。左右滑動可以切換版面。</p>'
     +'<input type="search" id="order-search" placeholder="搜尋稱呼或電話…" value="'+esc(orderSearchDraft)+'" aria-label="搜尋待打客戶">'
     +(q?'<p class="hint">搜尋中唔可以拖曳排序，清除搜尋先排次序；「置頂」照用得。</p>':"")
+    +'<div class="row" style="margin:10px 0"><button class="btn ghost" data-act="pend-select-all">全選</button>'
+    +'<button class="btn ghost" data-act="pend-clear">清除剔選</button>'
+    +'<button class="btn pri" data-act="pend-top-selected">所選置頂（'
+    +pend.filter(function(l){return selectedPend[l.id]}).length+'）</button></div>'
     +confirmBtn("clear-list-order","🗑 一鍵清除成份名單","clear-list")
     +'<div id="order-list">'
     +list.map(function(l){
       var idx=pend.indexOf(l);
       return'<div class="order-row" data-id="'+l.id+'">'
         +'<button class="drag-handle" aria-label="拖曳排序" '+(q?"disabled":"")+'>☰</button>'
+        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button>'
+        +'<input type="checkbox" data-act="pend-check" data-id="'+l.id+'" '+(selectedPend[l.id]?"checked":"")
+        +' aria-label="剔選" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">'
         +'<span class="order-idx">'+(idx+1)+'</span>'
         +'<div class="meta"><div style="font-weight:800">'+esc(l.name||"（冇稱呼）")
         +(idx===0?' <span class="chip-st" style="background:var(--pri-soft);color:var(--pri)">下一個</span>':"")+'</div>'
         +'<div style="color:var(--dim);font-size:13px">'+esc(l.phone)
         +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
         +(l.note?' · '+esc(l.note):"")+' <span class="chip-st">未打</span></div></div>'
-        +'<button class="icon-btn" data-act="move-up" data-id="'+l.id+'" aria-label="上移" '+((q||idx===0)?"disabled":"")+'>↑</button>'
-        +'<button class="icon-btn" data-act="move-down" data-id="'+l.id+'" aria-label="下移" '+((q||idx===pend.length-1)?"disabled":"")+'>↓</button>'
-        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button></div>';
+        +'</div>';
     }).join("")
     +(list.length===0?'<p class="hint">搵唔到待打客戶。</p>':"")
     +'</div></section>';
@@ -1571,16 +1575,19 @@ function orderHtml(){
       +(doneList.length===0?'<p class="hint">搵唔到已打完客戶。</p>':"")
       +doneList.map(function(l){
         var oc=outcomeColor(l.outcome),win=l.outcome==="win";
-        return'<div class="lead-row">'
-          +(win?'<span style="width:26px;flex:none"></span>'
-               :'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
-                 +' aria-label="剔選再打" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">')
-          +'<div style="flex:1;min-width:0"><div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
-          +'<div class="ph">'+esc(l.phone)
-          +(l.lastCall?' · '+esc(l.lastCall):"")
-          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
+        return'<div class="lead-row" style="align-items:flex-start">'
+          +'<div style="flex:1;min-width:0">'
+          +'<div><span class="nm">'+esc(l.name||"（冇稱呼）")+'</span> '
+          +'<span class="ph">'+esc(l.phone)+'</span></div>'
+          +'<div style="color:var(--dim);font-size:12px">'
+          +(l.lastCall?esc(l.lastCall):"")
+          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div>'
+          +(win?"":'<div class="row" style="margin-top:6px;align-items:center">'
+            +'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
+            +' aria-label="剔選再打" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">'
+            +'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:8px 10px">隊頭再打</button></div>')
+          +'</div>'
           +statusSelectHtml(l)
-          +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:8px 10px">隊頭再打</button>')
           +'</div>';
       }).join("")+'</section>';
   }
@@ -1590,7 +1597,8 @@ function statusSelectHtml(l){
   return'<select data-status-id="'+l.id+'" aria-label="改狀態" style="flex:none;width:auto;padding:8px 6px;font-weight:800;background:'
     +esc(outcomeColor(l.outcome))+';color:'+textOn(outcomeColor(l.outcome))+'">'
     +outcomeDefs().map(function(o){
-      return'<option value="'+o.id+'"'+(o.id===l.outcome?" selected":"")+'>'+esc(o.name)+'</option>'}).join("")
+      var dot={win:"🟢",noanswer:"🟡",notinterested:"🟠",followup:"🔵",wrong:"🟣",badclient:"🔴"}[o.id]||"⚪";
+      return'<option value="'+o.id+'"'+(o.id===l.outcome?" selected":"")+'>'+dot+" "+esc(o.name)+'</option>'}).join("")
     +'</select>';
 }
 function changeStatus(id,outcome){
@@ -1791,9 +1799,8 @@ function settingsHtml(){
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
     +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
-        +'<section class="card"><h2>通話 App 設定提示</h2>'
+        +'<section class=\"card\"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p></section>'
-    +'<section class="card"><h2>加入主畫面</h2>'
     +'<p class="mini">iPhone Safari：㩒分享掣 →「加入主畫面」。Android Chrome：選單 →「安裝應用程式／加入主畫面」。之後開工一㩒圖示就入到排隊器。</p></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
@@ -1916,6 +1923,14 @@ document.addEventListener("click",function(e){
   else if(act==="end-call")endSession();
   else if(act==="new-round")startNewRound();
   else if(act==="pick-lead")pickLead(id);
+  else if(act==="pend-check"){if(el.checked)selectedPend[id]=true;else delete selectedPend[id];render()}
+  else if(act==="pend-select-all"){pending().forEach(function(l){selectedPend[l.id]=true});render()}
+  else if(act==="pend-clear"){selectedPend={};render()}
+  else if(act==="pend-top-selected"){
+    var sel=pending().filter(function(l){return selectedPend[l.id]});
+    if(sel.length){var base=Math.min.apply(null,pending().map(function(l){return l.position}));
+      sel.forEach(function(l,i){l.position=base-(sel.length-i)});
+      selectedPend={};save();render();toast("已將 "+sel.length+" 個置頂")}}
   else if(act==="move-up")moveLead(id,-1);
   else if(act==="move-down")moveLead(id,1);
   else if(act==="mark-followed"){
