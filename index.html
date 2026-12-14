@@ -808,6 +808,14 @@ function gValid(){return!!gToken&&gTokenExp>Date.now()+30000}
 function gSetMsg(m,kind){gMsg=m;gMsgKind=kind||"ok"}
 function gLogin(){
   var g=store.google;
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(standalone&&g.clientId.trim()){
+    location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(g.clientId.trim())
+      +"&redirect_uri="+encodeURIComponent(location.origin+location.pathname)
+      +"&response_type=token&scope="+encodeURIComponent(SCOPES)
+      +(g.email?"&login_hint="+encodeURIComponent(g.email):"")+"&prompt=consent";
+    return new Promise(function(){});
+  }
   if(!g.clientId.trim()){view="settings";render();toast("Google 連接未設定好，請聯絡管理員");return Promise.reject(new Error("no client id"))}
   return loadScript("https://accounts.google.com/gsi/client").then(function(){
     return new Promise(function(res,rej){
@@ -2024,8 +2032,18 @@ document.addEventListener("visibilitychange",function(){
   ensureRingTimer();
   if(view==="dial")render();
 });
+if(location.hash.indexOf("access_token=")>=0){
+  var hp=new URLSearchParams(location.hash.slice(1));
+  if(hp.get("access_token")){
+    gToken=hp.get("access_token");gTokenExp=Date.now()+(+(hp.get("expires_in")||3600))*1000;
+    store.google.token=gToken;store.google.tokenExp=gTokenExp;save();
+    history.replaceState(null,"",location.pathname+location.search);
+    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+gToken}})
+      .then(function(r){return r.json()}).then(function(u){store.google.email=u.email||store.google.email;save();render()}).catch(function(){});
+    view="import";
+  }
+}
 render();
-
 </script>
 </body>
 </html>
