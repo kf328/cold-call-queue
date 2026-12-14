@@ -342,7 +342,8 @@ if(!Array.isArray(store.settings.scriptUse))store.settings.scriptUse=[];
 if(store.settings.pauseSec==null)store.settings.pauseSec=3;
 if(store.settings.autoNext==null)store.settings.autoNext=true;
 if(store.settings.callLink==null)store.settings.callLink="";
-if(store.settings.cc==="+66")store.settings.cc="+852"; /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
+if(store.settings.cc==="+66")store.settings.cc="+852";
+store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true; /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
 if(store.paused==null)store.paused=false;
 if(store.ended==null)store.ended=false;
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
@@ -709,9 +710,7 @@ function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=fa
 function maybeAutoDial(){
   var nxt=current();
   if(!store.settings.autoNext||!nxt||store.paused||store.ended||store.breakUntil||store.breakDone)return false;
-  var sec=+store.settings.pauseSec;if(isNaN(sec))sec=3;
-  if(sec>0)startCountdown(nxt,sec);
-  else setTimeout(function(){
+  setTimeout(function(){
     if(!store.paused&&!store.ended&&!store.breakUntil&&!store.breakDone&&view==="dial"&&current()&&current().id===nxt.id)
       dialNow(nxt,true);
   },350);
@@ -719,7 +718,7 @@ function maybeAutoDial(){
 }
 function afterRecord(lead){
   lastDone=lead.id;noteDraft="";simCalling=false;autoDial=null;
-  var br=breakTriggered(); /* break 優先：上客觸發 break 就入 break，唔彈上客暫停畫面 */
+  var br=null; /* Break 功能已移除 */
   if(!br&&lead.outcome==="win"&&store.settings.winPause!==false)
     store.winHold={leadId:lead.id,paused:false};
   save();render();
@@ -1591,18 +1590,15 @@ function dialHtml(){
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
     +'<div><span class="compact-name">'+esc(lead.name||"（冇稱呼）")+'</span> '
     +'<span class="compact-phone">'+esc(lead.phone)+'</span></div>'
-    +'<button class="btn ghost" data-act="script-open" style="flex:0 0 auto">📜 開場白</button></div>'
+    +'</div>'
     +(lead.callback||lead.note?'<p class="mini" style="margin:4px 0 0">'
       +(lead.callback?'回電 '+esc(lead.callback.slice(0,16).replace("T"," "))+' ':'')
       +(lead.note?'備註：'+esc(lead.note):"")+'</p>':"")
-    +autoStatusHtml();
   if(store.demo){
     h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒「有人聽」揀結果":"模擬打出去（Demo）")+'</button>';
   }else{
     h+='<a class="call-btn" data-act="call-out" href="'+esc(callUrl(lead.phone))+'">'+ICONS.dial+'打出去</a>';
   }
-  h+='<div class="row" style="margin-top:8px"><button class="answered-btn" data-act="answered" style="flex:1;margin:0">✅ 有人聽</button>'
-    +'<button class="btn blue" data-act="redial" style="flex:1">🔁 重新致電'+(lead.dials?'（'+lead.dials+' 次）':"")+'</button></div>';
   h+='<div class="outcomes">'+outcomeDefs().map(function(o,i){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
@@ -1619,8 +1615,6 @@ function dialHtml(){
     +'<div class="row" style="margin-top:10px;align-items:stretch">'
     +'<input type="datetime-local" id="cb-custom" aria-label="自訂回電時間" style="flex:2">'
     +'<button class="btn" data-act="cb-custom" style="flex:1">自訂時間</button></div>'
-    +'<label class="switch"><input type="checkbox" id="auto-next" '+(store.settings.autoNext?"checked":"")+'>'
-    +'<span>㩒結果即自動打下一個<small>收線返嚟㩒結果，先停頓倒數（設定可調 0–10 秒），再自動撥下一個；Demo 只模擬</small></span></label>'
     +'</section>';
   return h;
 }
@@ -1787,13 +1781,11 @@ function googleCardHtml(){
         +previewTableHtml(gRows,g.headerRow,g.mapping)
         +headerRowSelectHtml("sheet-header-row",g.headerRow)
         +startRowHtml("sheet-start-row",g.headerRow,g.startRow,gRows.length)
-        +'<h3>手動揀邊欄係咩</h3>'
+        +'<h3>欄位對應（自動偵測，唔啱先手動調整）</h3>'
         +'<p class="mini">每份 Sheets 格式唔同都得：例如呢份 A 欄係名、B 欄係電話；另一份 C 欄係名、D 欄係電話，逐份揀、逐份記住。自動偵測只係預設，你改咗就以手動為準。</p>'
         +mapGridHtml(g.mapping,gRows,g.headerRow,"data-map")
         +issuesHtml(iss)
         +mappingSummaryHtml(g.mapping)
-        +'<label class="switch"><input type="checkbox" id="skip-done" '+(store.settings.skipDone?"checked":"")+'>'
-        +'<span>跳過已有結果嘅行<small>結果欄已經係六種回覆之一嘅行唔入隊</small></span></label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
         +'<p class="hint">打完㩒結果，最後通話時間／結果／備註／回電日期跟呢個排序各自寫入自己嗰欄、同一行顯示（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
@@ -1815,10 +1807,7 @@ function importDoneHtml(){
     +'</section>';
 }
 function importHtml(){
-  var h=bannersHtml()+importDoneHtml()+googleCardHtml()
-    +'<section class="card"><h2>Sheets 欄位對應</h2>'+currentMappingSummaryHtml()
-    +'<p class="mini">每份 Sheets（檔案＋分頁）各自記住自己嘅欄位對應、標題行同開始行數，存喺呢部機，唔會互相覆蓋。</p>'
-    +'<button class="btn pri block" data-act="reselect-columns">重新揀欄位</button></section>';
+  var h=bannersHtml()+importDoneHtml()+googleCardHtml(); /* 匯入+欄位對應同一版：自動偵測，唔啱手動調整 */
   h+='<section class="card"><h2>手動匯入</h2>'
     +'<p class="mini">喺 Excel／Google Sheets 複製成份名單貼入下面，或者揀 CSV 檔。貼完先預覽，再手動揀邊欄係稱呼、邊欄係電話，格式唔同都處理到。自動去重。</p>'
     +'<label class="f" for="import-text">貼上名單</label>'
@@ -1832,7 +1821,7 @@ function importHtml(){
       +previewTableHtml(importRows,importHeaderRow,importMapping)
       +headerRowSelectHtml("import-header-row",importHeaderRow)
       +startRowHtml("import-start-row",importHeaderRow,importStartRow,importRows.length)
-      +'<h3>手動揀邊欄係咩</h3>'
+      +'<h3>欄位對應（自動偵測，唔啱先手動調整）</h3>'
       +mapGridHtml(importMapping,importRows,importHeaderRow,"data-imap")
       +issuesHtml(iiss)
       +mappingSummaryHtml(importMapping)
@@ -1841,8 +1830,6 @@ function importHtml(){
       +'<button class="btn ghost block" data-act="import-cancel" style="margin-top:10px">取消預覽</button></div>';
   }
   h+=''
-    +'<label class="switch"><input type="checkbox" id="skip-history" '+(store.settings.skipHistory?"checked":"")+'>'
-    +'<span>跨日防重複<small>之前打過嘅號碼自動跳過（已記住 '+Object.keys(store.history).length+' 個）</small></span></label>'
     +'<button class="btn bad block" data-act="clear-history">清除打過嘅號碼記錄</button>'
     +'</section>';
   if(store.leads.length){
@@ -1917,55 +1904,6 @@ function settingsHtml(){
     +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
         +'<section class="card"><h2>通話 App 設定提示</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p></section>'
-    +'<section class="card"><h2>撥號、停頓同 Break</h2>'
-    +'<label class="switch"><input type="checkbox" id="set-autonext" '+(s.autoNext?"checked":"")+'>'
-    +'<span>㩒結果即自動打下一個</span></label>'
-    +'<label class="switch"><input type="checkbox" id="set-win-pause" aria-label="上客後停低等我揀開關" '+(s.winPause!==false?"checked":"")+'>'
-    +'<span>上客後停低等我揀<small>㩒「'+esc(outcomeName("win"))+'」後彈上客畫面，揀「⏸ 暫停，同上司溝通」或者「▶ 繼續打下一個」；熄咗就上客後照停頓倒數自動打下一個。觸發 break 時 break 優先</small></span></label>'
-    +'<label class="f" for="set-pause-sec">每通 call cut 線後停頓（0–10 秒，預設 3）</label>'
-    +'<select id="set-pause-sec" aria-label="每通 call cut 線後停頓秒數">'+pauseOpts+'</select>'
-    +'<p class="hint">㩒完結果先顯示倒數同下一個客，期間可以㩒「立即打」「⏸ 暫停」或者「跳過呢個」；倒數完先自動撥號。要開咗上面「自動打下一個」先生效。</p>'
-    +'<h3>自動 break</h3>'
-    +'<label class="switch"><input type="checkbox" id="set-break-enabled" aria-label="自動 break 總開關" '+(b.enabled?"checked":"")+'>'
-    +'<span>自動 break 總開關<small>打夠數自動入 break 畫面，唔會自動撥號</small></span></label>'
-    +'<label class="switch"><input type="checkbox" id="set-break-call-enabled" aria-label="打夠 call 數觸發 break" '+(b.callEnabled?"checked":"")+'>'
-    +'<span>打夠 call 數觸發</span></label>'
-    +'<label class="f" for="set-break-calls">每打幾多個 call break 一次（預設 100）</label>'
-    +'<input type="number" id="set-break-calls" aria-label="每打幾多個 call break 一次" min="1" max="10000" step="1" inputmode="numeric" value="'+esc(b.callEvery)+'">'
-    +'<label class="switch"><input type="checkbox" id="set-break-win-enabled" aria-label="上夠客觸發 break" '+(b.winEnabled?"checked":"")+'>'
-    +'<span>上夠客觸發</span></label>'
-    +'<label class="f" for="set-break-wins">每上幾多個客 break 一次（預設 10）</label>'
-    +'<input type="number" id="set-break-wins" aria-label="每上幾多個客 break 一次" min="1" max="1000" step="1" inputmode="numeric" value="'+esc(b.winEvery)+'">'
-    +'<label class="f" for="set-break-mins">Break 幾多分鐘（預設 5）</label>'
-    +'<input type="number" id="set-break-mins" aria-label="Break 幾多分鐘" min="1" max="120" step="1" inputmode="numeric" value="'+esc(b.minutes)+'">'
-    +'<p class="hint">兩個觸發條件邊樣先到就邊樣觸發；而家已打 '+store.counters.calls+' 個、上咗 '+store.counters.wins+' 個客（break 後歸零）。'+(breakDistanceText()?" "+esc(breakDistanceText())+"。":"")+'</p>'
-    +'<h3>響鈴超時</h3>'
-    +'<label class="switch"><input type="checkbox" id="set-ring-enabled" aria-label="響鈴超時功能開關" '+(ringCfg().enabled?"checked":"")+'>'
-    +'<span>響鈴超時提示<small>㩒「打出去」開始計時，返嚟排隊器夠鐘就彈大掣</small></span></label>'
-    +'<label class="f" for="set-ring-seconds">響幾多秒冇人聽就提示（5–60 秒，預設 15）</label>'
-    +'<input type="number" id="set-ring-seconds" aria-label="響鈴超時秒數" min="5" max="60" step="1" inputmode="numeric" value="'+esc(ringCfg().seconds)+'">'
-    +'<p class="hint">誠實講：網頁偵測唔到 SIMPlus 有冇人聽，亦唔可以代你 cut 線。響夠秒數冇人聽，你先喺 SIMPlus cut 線，返嚟排隊器就會彈「'+esc(outcomeName("noanswer"))+'，去下一個」大掣，一㩒記錄、停頓倒數、自動打下一個。</p>'
-    +'</section>'
-    +'<section class="card"><h2>開場白、訊息同其他</h2>'
-    +'<label class="switch"><input type="checkbox" id="set-script-enabled" aria-label="顯示開場白開關" '+(s.scriptEnabled!==false?"checked":"")+'>'
-    +'<span>顯示開場白<small>熄咗成個開場白唔顯示（撥號畫面同接通版面都冇），接通版面六個掣變大；撥號／接通版面個「開場白：開／熄」掣同呢度同步</small></span></label>'
-    +'<label class="switch"><input type="checkbox" id="set-script-tick" aria-label="開場白 tick 模式開關" '+(s.scriptTick?"checked":"")+'>'
-    +'<span>開場白 tick 模式<small>撥號／接通版面逐句顯示，講完一句㩒一下打勾（劃線＋進度），每個新客自動重置</small></span></label>'
-    +'<label class="f" for="set-script">開場白（一行一句，{稱呼} 會自動填入）</label>'
-    +'<textarea id="set-script" rows="5" maxlength="1000" placeholder="你好{稱呼}，唔好意思打擾你少少時間。&#10;我想同你介紹一樣嘢。&#10;啱唔啱聽一分鐘？">'+esc(s.script)+'</textarea>'
-    +'<h3>邊句用、邊句唔用（tick 揀）</h3>'
-    +'<p class="hint">唔 tick 嘅句子唔會喺撥號／接通版面出現，設定會存喺呢部機。</p>'
-    +'<div id="script-use-list">'+scriptUseListHtml()+'</div>'
-    +'<p class="hint">預覽（只計啟用嘅句子）：<b id="script-preview">'+esc(scriptPreviewText())+'</b></p>'
-    +'<label class="f" for="set-msg">WhatsApp／LINE 跟進訊息模板</label>'
-    +'<textarea id="set-msg" rows="3" maxlength="1000">'+esc(s.msg)+'</textarea>'
-    +'<p class="hint">預覽：<b id="msg-preview">'+esc(fill(s.msg,"陳先生"))+'</b></p>'
-    +ccSelectHtml(s.cc)
-    +'<label class="switch"><input type="checkbox" id="set-skip-history" '+(s.skipHistory?"checked":"")+'>'
-    +'<span>跨日防重複<small>新名單自動跳過之前打過嘅號碼</small></span></label>'
-    +'<label class="switch"><input type="checkbox" id="set-skip-done" '+(s.skipDone?"checked":"")+'>'
-    +'<span>拉 Sheets 時跳過已有結果嘅行<small>結果欄已經係六種回覆之一嘅行唔入隊</small></span></label>'
-    +'</section>'
     +'<section class="card"><h2>加入主畫面</h2>'
     +'<p class="mini">iPhone Safari：㩒分享掣 →「加入主畫面」。Android Chrome：選單 →「安裝應用程式／加入主畫面」。之後開工一㩒圖示就入到排隊器。</p></section>'
     +privacyCard()
@@ -1976,17 +1914,7 @@ function settingsHtml(){
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
-function deployHtml(){
-  return'<details class="card"><summary>部署到 GitHub Pages（管理員教學）</summary>'
-    +'<ol class="steps">'
-    +'<li>登入 GitHub，開一個新 repository（例如 <code>cold-call-queue</code>），揀 Public。</li>'
-    +'<li>將呢個網站存成單一檔案 <code>index.html</code>，上載去 repo 根目錄（Add file → Upload files）。</li>'
-    +'<li>去 repo 嘅 <b>Settings → Pages</b>，Source 揀「Deploy from a branch」，Branch 揀 <code>main</code> 同 <code>/ (root)</code>，Save。</li>'
-    +'<li>等一兩分鐘，網址會係 <code>https://你的用戶名.github.io/cold-call-queue/</code>，呢條 link 就係公開版，俾邊個都開到。</li>'
-    +'<li>去 Google Cloud 將 <code>https://你的用戶名.github.io</code> 加入 OAuth「已授權的 JavaScript 來源」，API Key 參照網址限制加 <code>https://你的用戶名.github.io/*</code>。</li>'
-    +'<li>將 Client ID、API Key、App ID 寫入 index.html 嘅預設值再重新上載，其他人開 link 就唔使自己填，直接登入自己 Google 揀自己份 Sheets。</li>'
-    +'<li>每位用戶嘅名單同結果只存各自部機，結果寫返各自份 Sheets，互不相干。</li></ol></details>';
-}
+function deployHtml(){return""}
 function render(){
   var chip=document.getElementById("g-chip");
   if(store.demo){chip.textContent="Demo 模式";chip.className="chip off"}
