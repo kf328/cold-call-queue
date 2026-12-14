@@ -1330,8 +1330,17 @@ function syncLead(lead){
 }
 function syncLeadNow(lead){
   if(!lead.spreadsheetId||!lead.rowIndex)return Promise.resolve(true);
-  /* 唔再喺 Sheets 更新備註/狀態/時間文字，淨係成行 highlight 做結果顏色 */
-  return gEnsure().then(function(){return highlightRow(lead)})
+  var g=store.google,m=leadMapping(lead);
+  /* 時間/狀態/remark 各自一欄（同一個 column 用晒所有行），冇欄就插入喺電話欄隔籬 */
+  return gEnsure().then(function(){return ensureColumns(lead)}).then(function(){
+    var title=lead.sheetTitle||g.sheetTitle,data=[];
+    function cell(col,val){if(col>=0)data.push({range:rangeOf(title,colLetter(col)+lead.rowIndex),values:[[val||""]]})}
+    cell(m.result,outcomeName(lead.outcome));cell(m.note,lead.note);
+    cell(m.callback,lead.callback?lead.callback.slice(0,16).replace("T"," "):"");
+    cell(m.lastCall,lead.lastCall);
+    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"/values:batchUpdate",
+      {method:"POST",body:JSON.stringify({valueInputOption:"USER_ENTERED",data:data})});
+  }).then(function(){return highlightRow(lead)})
   .then(function(){lead.pendingSync=false;save();return true})
   .catch(function(e){lead.pendingSync=true;save();gSetMsg("同步失敗："+e.message,"err");return false});
 }
@@ -1511,7 +1520,7 @@ function dialHtml(){
   var lead=current(),total=store.leads.length,done=doneLeads().length;
   if(!total){
     return h+'<section class="card hero"><h2>貼上名單，<br>一㩒打一個。</h2>'
-      +'<p>用自己 Google 帳戶登入，揀自己份 Sheets 名單，排好隊逐個打；結果用顏色 highlight 返 Sheets 成行。冇 Sheets 都可以貼上 Excel 內容或者匯入 CSV。</p>'
+      +'<p>用自己 Google 帳戶登入，揀自己份 Sheets 名單，排好隊逐個打；結果寫返 Sheets 兼成行 highlight。冇 Sheets 都可以貼上 Excel 內容或者匯入 CSV。</p>'
       +'<div class="row"><button class="btn pri" data-act="go-import">匯入名單</button>'
       +'<button class="btn acc" data-act="start-demo">試 Demo（5 個假客）</button></div>'
       +'<p class="hint" style="margin-top:14px">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。</p></section>'
@@ -1732,7 +1741,7 @@ function googleCardHtml(){
         +'<span>跳過已有結果嘅行<small>結果欄已經係六種回覆之一嘅行唔入隊</small></span></label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
-        +'<p class="hint">打完㩒結果，Sheets 嗰行會成行 highlight 做嗰種回覆嘅顏色，唔會改備註／狀態／時間文字。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
+        +'<p class="hint">打完㩒結果，狀態／備註／回電日期／最後通話時間各自寫入自己嗰欄（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
     }
   }
   return h+"</section>";
