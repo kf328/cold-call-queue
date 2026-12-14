@@ -1778,6 +1778,15 @@ function confirmBtn(key,label,act){
   if(confirmKey===key)return'<button class="btn bad block" data-act="'+act+'" style="margin-top:10px">再㩒一次確認：'+label+'</button>';
   return'<button class="btn ghost block" data-act="ask-confirm" data-k="'+key+'" style="margin-top:10px">'+label+'</button>';
 }
+var CC_LIST=[["+66","泰國"],["+852","香港"],["+853","澳門"],["+86","中國"],["+886","台灣"],["+60","馬來西亞"],["+65","新加坡"],["+84","越南"],["+63","菲律賓"],["+62","印尼"],["+855","柬埔寨"],["+856","老撾"],["+95","緬甸"],["+81","日本"],["+82","韓國"],["+91","印度"],["+61","澳洲"],["+44","英國"],["+1","美國／加拿大"]];
+function ccSelectHtml(cc){
+  var known=CC_LIST.some(function(c){return c[0]===cc});
+  var h='<label class="f" for="set-cc-select">預設國家區號（剔選）</label><select id="set-cc-select">'
+    +CC_LIST.map(function(c){return'<option value="'+c[0]+'"'+(cc===c[0]?" selected":"")+'>'+c[1]+' '+c[0]+'</option>'}).join("")
+    +'<option value="custom"'+(known?"":" selected")+'>其他（自己填）</option></select>';
+  if(!known)h+='<input type="tel" id="set-cc" maxlength="6" value="'+esc(cc)+'" placeholder="+66" style="margin-top:8px">';
+  return h+'<p class="hint">電話以 0 開頭時會用呢個區號補上，而家揀咗 <b>'+esc(cc)+'</b>。</p>';
+}
 function settingsHtml(){
   var s=store.settings,g=store.google,ps=(s.pauseSec==null?3:+s.pauseSec);
   var b=breakCfg(),defs=outcomeDefs();
@@ -1856,9 +1865,7 @@ function settingsHtml(){
     +'<label class="f" for="set-msg">WhatsApp／LINE 跟進訊息模板</label>'
     +'<textarea id="set-msg" rows="3" maxlength="1000">'+esc(s.msg)+'</textarea>'
     +'<p class="hint">預覽：<b id="msg-preview">'+esc(fill(s.msg,"陳先生"))+'</b></p>'
-    +'<label class="f" for="set-cc">預設國家區號</label>'
-    +'<input type="tel" id="set-cc" maxlength="6" value="'+esc(s.cc)+'" placeholder="+66">'
-    +'<p class="hint">電話以 0 開頭時會用呢個區號補上（泰國 +66、香港 +852，預設 +66）。</p>'
+    +ccSelectHtml(s.cc)
     +'<label class="switch"><input type="checkbox" id="set-skip-history" '+(s.skipHistory?"checked":"")+'>'
     +'<span>跨日防重複<small>新名單自動跳過之前打過嘅號碼</small></span></label>'
     +'<label class="switch"><input type="checkbox" id="set-skip-done" '+(s.skipDone?"checked":"")+'>'
@@ -2191,6 +2198,7 @@ document.addEventListener("change",function(e){
     toast(e.target.checked?"呢句開場白會顯示":"呢句開場白唔會顯示");
   }
   else if(id==="skip-history"||id==="set-skip-history"){store.settings.skipHistory=e.target.checked;save()}
+  else if(id==="set-cc-select"){if(e.target.value!=="custom"){store.settings.cc=e.target.value;save();render();toast("預設區號改為 "+e.target.value)}else{store.settings.cc="";save();render()}}
     else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返系統電話 tel:")}
   else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返系統電話 tel:")}
   else if(id==="skip-done"||id==="set-skip-done"){store.settings.skipDone=e.target.checked;save()}
