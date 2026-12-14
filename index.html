@@ -81,12 +81,12 @@ input[type=datetime-local]{height:52px}
 .big-phone{font-size:26px;font-weight:700;color:var(--dim);letter-spacing:.03em;margin:0 0 4px}
 .script{background:var(--pri-soft);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.65;margin:14px 0;font-weight:600}
 .script .tag{display:block;font-size:12px;font-weight:800;color:var(--pri);margin-bottom:4px}
-.call-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:20px;
-  border-radius:18px;background:var(--pri);color:var(--pri-ink);font-size:24px;font-weight:900;text-decoration:none;min-height:72px}
+.call-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;
+  border-radius:18px;background:var(--pri);color:var(--pri-ink);font-size:20px;font-weight:900;text-decoration:none;min-height:54px}
 .call-btn svg{width:28px;height:28px;fill:currentColor}
 .call-btn.sim{background:var(--acc)}
-.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.outcomes button{border-radius:14px;padding:16px 4px;font-size:16px;font-weight:800;color:#13211b;min-height:64px;border:1px solid rgba(19,33,27,.14)}
+.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.outcomes button{border-radius:14px;padding:12px 4px;font-size:16px;font-weight:800;color:#13211b;min-height:58px;border:1px solid rgba(19,33,27,.14)}
 .outcomes button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.7);font-size:14px;margin-right:5px;vertical-align:-6px}
 .outcomes button.oc1{background:#00C853}
 .outcomes button.oc2{background:#FFEA00}
@@ -155,6 +155,7 @@ details.card summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0
 .auto-line.on{background:var(--pri-soft);color:var(--pri)}
 .auto-line.off{background:var(--acc-soft);color:var(--acc)}
 .auto-line .btn{flex:none;margin-left:auto;padding:8px 14px;min-height:42px;font-size:14px}
+.script-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end}.script-pop-box{background:var(--card);width:100%;max-height:86dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}.compact-name{font-size:26px;font-weight:900;line-height:1.15}.compact-phone{font-size:17px;font-weight:700;color:var(--dim)}
 .set-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0}.set-arrow{font-size:18px;color:var(--dim)}
 .auto-banner{border:1.5px solid var(--pri);background:var(--pri-soft);text-align:center;padding:8px 12px;margin-bottom:10px}
 .auto-banner h2{font-size:15px;line-height:1.3;margin:0}.auto-banner p{margin:2px 0 0;font-size:12.5px}
@@ -298,7 +299,8 @@ var view="dial", toastTimer=null, confirmKey="", followUp=null, retryLead=null, 
 var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", simCalling=false;
 var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
-var answeredLeadId=null; /* 接通版面（全屏六個掣）開緊邊個客 */
+var answeredLeadId=null;
+var scriptOpen=false; /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken=(store.google&&store.google.token)||"", gTokenExp=(store.google&&store.google.tokenExp)||0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
@@ -1471,6 +1473,17 @@ function winHoldHtml(){
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")+'</div>'
     +'</section>';
 }
+function scriptPopHtml(){
+  if(!scriptOpen||view!=="dial")return"";
+  var lead=current();if(!lead)return"";
+  return'<div class="script-pop" data-act="script-close"><div class="script-pop-box" onclick="event.stopPropagation()">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+    +'<h2 style="margin:0">📜 開場白 — '+esc(lead.name||"（冇稱呼）")+'</h2>'
+    +'<button class="btn ghost" data-act="script-close" style="flex:0 0 auto">✕ 關閉</button></div>'
+    +scriptToggleHtml()+scriptHtml(lead)
+    +'<button class="btn pri block" data-act="script-close" style="margin-top:12px">睇完，返去打電話</button>'
+    +'</div></div>';
+}
 function dialHtml(){
   var h=bannersHtml()+followHtml()+retryHtml()+callbackBoxHtml();
   var lead=current(),total=store.leads.length,done=doneLeads().length;
@@ -1512,24 +1525,27 @@ function dialHtml(){
       +autoStatusHtml()
       +'<div style="margin-top:10px">'+endCallBtnHtml().replace('class="btn bad"','class="btn bad block"')+'</div></section>';
   }
-  h+=autoBannerHtml();
   h+=ringCardHtml();
-  h+='<section class="card"><div class="prow"><span>進度 '+done+' / '+total+'</span><span>仲有 '+pending().length+' 個未打</span></div>'
-    +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
-    +(breakDistanceText()?'<p class="mini" style="font-weight:800">☕ '+esc(breakDistanceText())+'</p>':"")
-    +'<div class="big-name">'+esc(lead.name||"（冇稱呼）")+'</div>'
-    +'<p class="big-phone">'+esc(lead.phone)+'</p>'
-    +(lead.callback?'<p class="mini">回電排程：'+esc(lead.callback.slice(0,16).replace("T"," "))+'</p>':"")
-    +(lead.note?'<p class="mini">備註：'+esc(lead.note)+'</p>':"")
-    +scriptToggleHtml()+scriptHtml(lead)
+  h+='<section class="card" style="padding:12px 14px"><div class="prow"><span>進度 '+done+' / '+total+' · 剩 '+pending().length+'</span>'
+    +(breakDistanceText()?'<span>☕ '+esc(breakDistanceText())+'</span>':"")+'</div>'
+    +'<div class="progress" style="height:6px;margin:6px 0"><i style="width:'+pct+'%"></i></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
+    +'<div><span class="compact-name">'+esc(lead.name||"（冇稱呼）")+'</span> '
+    +'<span class="compact-phone">'+esc(lead.phone)+'</span></div>'
+    +'<button class="btn ghost" data-act="script-open" style="flex:0 0 auto">📜 開場白</button></div>'
+    +(lead.callback||lead.note?'<p class="mini" style="margin:4px 0 0">'
+      +(lead.callback?'回電 '+esc(lead.callback.slice(0,16).replace("T"," "))+' ':'')
+      +(lead.note?'備註：'+esc(lead.note):"")+'</p>':"")
     +autoStatusHtml();
   if(store.demo){
     h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒「有人聽」揀結果":"模擬打出去（Demo）")+'</button>';
   }else{
     h+='<a class="call-btn" data-act="call-out" href="'+esc(callUrl(lead.phone))+'">'+ICONS.dial+'打出去</a>';
   }
-  h+='<button class="answered-btn" data-act="answered">✅ 有人聽 — 直接揀結果</button>';
-  h+='<button class="btn blue block" data-act="redial" style="margin-top:10px;font-size:17px;padding:14px">🔁 重新致電'+(lead.dials?'（已打 '+lead.dials+' 次）':"")+'</button>';
+  h+='<div class="row" style="margin-top:8px"><button class="answered-btn" data-act="answered" style="flex:1;margin:0">✅ 有人聽</button>'
+    +'<button class="btn blue" data-act="redial" style="flex:1">🔁 重新致電'+(lead.dials?'（'+lead.dials+' 次）':"")+'</button></div>';
+  h+='<div class="outcomes">'+outcomeDefs().map(function(o,i){
+        return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
     +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
     +'<button class="btn ghost" data-act="skip">跳過，排去最後</button>'
@@ -1538,8 +1554,6 @@ function dialHtml(){
     +(store.paused?"":'<div class="row" style="margin-top:10px"><button class="btn blue" data-act="pause-session">⏸ 暫停</button>'+endCallBtnHtml()+'</div>')
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
     +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
-    +'<div class="outcomes">'+outcomeDefs().map(function(o,i){
-        return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
     +'<h3 style="margin:18px 0 0;font-size:15px">回電排程（㩒咗會記為「'+esc(outcomeName("followup"))+'」並打下一個）</h3>'
     +'<div class="cb-row"><button data-act="cb" data-d="1">聽日回電</button>'
     +'<button data-act="cb" data-d="3">3 日後</button><button data-act="cb" data-d="7">一星期後</button></div>'
@@ -1903,6 +1917,7 @@ function render(){
   var ansHtml=view==="dial"?answeredHtml():"";
   if(view==="dial"&&!ansHtml)app.innerHTML+=ringOverlayHtml();
   if(ansHtml)app.innerHTML+=ansHtml;
+  app.innerHTML+=scriptPopHtml();
   document.body.classList.toggle("answered-open",!!ansHtml);
   document.getElementById("deploy").innerHTML=deployHtml();
   if(view==="settings")initSettingsCollapse();
@@ -2004,6 +2019,8 @@ document.addEventListener("click",function(e){
     else render();
   }
   else if(act==="ring-answered"||act==="answered")openAnswered();
+  else if(act==="script-open"){scriptOpen=true;render()}
+  else if(act==="script-close"){scriptOpen=false;render()}
   else if(act==="answered-back"){answeredLeadId=null;render();toast("返去撥號畫面，未記錄結果")}
   else if(act==="script-tick"){
     var tl=current();if(tl){
