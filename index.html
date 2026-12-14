@@ -1133,6 +1133,8 @@ function saveSheetMapping(sid,title,mapping,headerRow,manual){
     store.google.mapping=Object.assign({},mapping);
     store.google.headerRow=headerRow;
   }
+  store.leads.forEach(function(l){
+    if(l.spreadsheetId===sid&&l.sheetTitle===title)l.mapping=Object.assign({},mapping);});
   save();
 }
 function currentManual(){
@@ -1225,6 +1227,9 @@ function pullFromSheet(append){
 }
 /* 每個客記住自己份表嘅欄位對應，寫返嗰陣唔會俾其他份表嘅設定影響 */
 function leadMapping(lead){
+  var saved0=savedMapping(lead.spreadsheetId,lead.sheetTitle);
+  if(saved0&&saved0.mapping&&saved0.mapping.result>=0&&(!lead.mapping||lead.mapping.result<0))
+    lead.mapping=Object.assign(emptyMapping(),saved0.mapping); /* 用返已開好嘅欄，唔好每個客再開一次 */
   if(!lead.mapping){
     var saved=savedMapping(lead.spreadsheetId,lead.sheetTitle);
     lead.mapping=saved?Object.assign(emptyMapping(),saved.mapping)
