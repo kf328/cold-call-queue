@@ -343,7 +343,8 @@ if(store.settings.pauseSec==null)store.settings.pauseSec=3;
 if(store.settings.autoNext==null)store.settings.autoNext=true;
 if(store.settings.callLink==null)store.settings.callLink="";
 if(store.settings.cc==="+66")store.settings.cc="+852";
-store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true; /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
+store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true;
+store.paused=false;store.ended=false;store.ringing=null; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
 if(store.paused==null)store.paused=false;
 if(store.ended==null)store.ended=false;
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
@@ -1541,6 +1542,23 @@ function scriptPopHtml(){
     +'<button class="btn pri block" data-act="script-close" style="margin-top:12px">睇完，返去打電話</button>'
     +'</div></div>';
 }
+function cbDateOpts(){
+  var out="",wd=["日","一","二","三","四","五","六"];
+  for(var i=1;i<=30;i++){
+    var d=new Date();d.setDate(d.getDate()+i);
+    var v=dateStr(d);
+    out+='<option value="'+v+'">'+(d.getMonth()+1)+'月'+d.getDate()+'號（星期'+wd[d.getDay()]+'）</option>';
+  }
+  return out;
+}
+function cbTimeOpts(){
+  var out="";
+  for(var h=8;h<=21;h++)for(var m=0;m<60;m+=30){
+    var v=pad2(h)+":"+pad2(m);
+    out+='<option value="'+v+'"'+(v==="10:00"?" selected":"")+'>'+v+'</option>';
+  }
+  return out;
+}
 function dialHtml(){
   var h=bannersHtml()+followHtml()+retryHtml()+callbackBoxHtml();
   var lead=current(),total=store.leads.length,done=doneLeads().length;
@@ -1582,7 +1600,6 @@ function dialHtml(){
       +autoStatusHtml()
       +'<div style="margin-top:10px">'+endCallBtnHtml().replace('class="btn bad"','class="btn bad block"')+'</div></section>';
   }
-  h+=ringCardHtml();
   h+='<section class="card" style="padding:12px 14px"><div class="prow"><span>進度 '+done+' / '+total+' · 剩 '+pending().length+'</span>'
     +(breakDistanceText()?'<span>☕ '+esc(breakDistanceText())+'</span>':"")+'</div>'
     +'<div class="progress" style="height:6px;margin:6px 0"><i style="width:'+pct+'%"></i></div>'
@@ -1605,15 +1622,13 @@ function dialHtml(){
     +'<button class="btn ghost" data-act="skip">跳過，排去最後</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")
     +'</div>'
-    +(store.paused?"":'<div class="row" style="margin-top:10px"><button class="btn blue" data-act="pause-session">⏸ 暫停</button>'+endCallBtnHtml()+'</div>')
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
     +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
-    +'<h3 style="margin:18px 0 0;font-size:15px">回電排程（㩒咗會記為「'+esc(outcomeName("followup"))+'」並打下一個）</h3>'
-    +'<div class="cb-row"><button data-act="cb" data-d="1">聽日回電</button>'
-    +'<button data-act="cb" data-d="3">3 日後</button><button data-act="cb" data-d="7">一星期後</button></div>'
+    +'<h3 style="margin:18px 0 0;font-size:15px">回電（揀幾多號幾點，㩒「排回電」記為「'+esc(outcomeName("followup"))+'」並打下一個）</h3>'
     +'<div class="row" style="margin-top:10px;align-items:stretch">'
-    +'<input type="datetime-local" id="cb-custom" aria-label="自訂回電時間" style="flex:2">'
-    +'<button class="btn" data-act="cb-custom" style="flex:1">自訂時間</button></div>'
+    +'<select id="cb-date" aria-label="回電日期" style="flex:2">'+cbDateOpts()+'</select>'
+    +'<select id="cb-time" aria-label="回電時間" style="flex:1">'+cbTimeOpts()+'</select>'
+    +'<button class="btn pri" data-act="cb-pick" style="flex:1">排回電</button></div>'
     +'</section>';
   return h;
 }
@@ -1928,7 +1943,6 @@ function render(){
   var app=document.getElementById("app");
   app.innerHTML=view==="dial"?dialHtml():view==="order"?orderHtml():view==="follow"?followPageHtml():view==="import"?importHtml():view==="report"?reportHtml():settingsHtml();
   var ansHtml=view==="dial"?answeredHtml():"";
-  if(view==="dial"&&!ansHtml)app.innerHTML+=ringOverlayHtml();
   if(ansHtml)app.innerHTML+=ansHtml;
   app.innerHTML+=scriptPopHtml();
   document.body.classList.toggle("answered-open",!!ansHtml);
@@ -2083,10 +2097,10 @@ document.addEventListener("click",function(e){
   }
   else if(act==="outcome")recordOutcome(el.getAttribute("data-v"));
   else if(act==="cb")setCallback(+el.getAttribute("data-d"));
-  else if(act==="cb-custom"){
-    var v=document.getElementById("cb-custom").value;
-    if(!v){toast("請先揀回電日期時間");return}
-    setCallback(0,v);
+  else if(act==="cb-pick"){
+    var dv=document.getElementById("cb-date").value,tv=document.getElementById("cb-time").value;
+    if(!dv||!tv){toast("請先揀回電日期時間");return}
+    setCallback(0,dv+"T"+tv);
   }
   else if(act==="skip"){
     var lead=current();if(lead){clearRing();autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
