@@ -303,7 +303,7 @@ var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastC
 var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var answeredLeadId=null;
 var scriptOpen=false;
-var orderSort="time", selectedDone={}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
+var orderSort="time", selectedDone={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
@@ -2002,8 +2002,26 @@ function render(){
   document.body.classList.toggle("answered-open",!!ansHtml);
   document.getElementById("deploy").innerHTML=deployHtml();
   if(view==="settings")initSettingsCollapse();
+  if(view==="order")initOrderCollapse();
 }
 var openSettings={};
+function initOrderCollapse(){
+  document.querySelectorAll("#app section.card").forEach(function(sec){
+    var h2=sec.querySelector(":scope > h2");if(!h2)return;
+    var key=h2.textContent.indexOf("已打完")===0?"done":"pend";
+    h2.classList.add("set-head");
+    var arrow=document.createElement("span");arrow.className="set-arrow";
+    arrow.textContent=openOrder[key]?"▾":"▸";h2.appendChild(arrow);
+    Array.prototype.forEach.call(sec.children,function(ch){
+      if(ch!==h2)ch.style.display=openOrder[key]?"":"none";});
+    h2.onclick=function(){
+      openOrder[key]=!openOrder[key];
+      arrow.textContent=openOrder[key]?"▾":"▸";
+      Array.prototype.forEach.call(sec.children,function(ch){
+        if(ch!==h2)ch.style.display=openOrder[key]?"":"none";});
+    };
+  });
+}
 function initSettingsCollapse(){
   document.querySelectorAll("#app section.card").forEach(function(sec){
     var h2=sec.querySelector(":scope > h2");if(!h2)return;
