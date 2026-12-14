@@ -681,7 +681,7 @@ function addLeads(list,append){
   var base=append?maxPos():0;
   var leads=fresh.map(function(it,i){return{id:uid(),name:it.name||"",phone:it.phone,note:it.note||"",
     outcome:"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
-    rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
+    rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",spreadsheetName:it.spreadsheetName||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
   store.leads=append?store.leads.concat(leads):leads;
@@ -1219,7 +1219,7 @@ function pullFromSheet(append){
   if(iss.errors.length){toast(iss.errors[0]);render();return}
   saveSheetMapping(g.spreadsheetId,g.sheetTitle,m,g.headerRow,true);
   var built=listFromRows(gRows,m,g.headerRow,{
-    spreadsheetId:g.spreadsheetId,sheetTitle:g.sheetTitle,
+    spreadsheetId:g.spreadsheetId,spreadsheetName:g.spreadsheetName||"",sheetTitle:g.sheetTitle,
     mapping:Object.assign({},m),headerRow:g.headerRow,
     sheetWidth:rowsWidth(gRows,m)},g.startRow);
   store.demo=false;
@@ -1702,6 +1702,10 @@ function followPageHtml(){
       +'</div><div style="color:var(--dim);font-size:14px;margin-top:3px">'+esc(l.phone)
       +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
       +(l.lastCall?' · 最後通話 '+esc(l.lastCall):"")+'</div>'
+      +(l.spreadsheetId?'<div style="font-size:13.5px;margin-top:3px;color:var(--dim)">📄 '
+        +esc(l.spreadsheetName||(store.google.spreadsheetId===l.spreadsheetId?store.google.spreadsheetName:"")||"Google Sheets")
+        +(l.sheetTitle?'／'+esc(l.sheetTitle):"")
+        +(l.rowIndex?' · 第 '+l.rowIndex+' 行':"")+'</div>':"")
       +(l.note?'<div style="font-size:14.5px;margin-top:4px">備註：'+esc(l.note)+'</div>':"")
       +'<div class="follow-actions">'
       +'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>'
