@@ -1536,7 +1536,6 @@ function orderHtml(){
       var idx=pend.indexOf(l);
       return'<div class="order-row" data-id="'+l.id+'">'
         +'<button class="drag-handle" aria-label="拖曳排序" '+(q?"disabled":"")+'>☰</button>'
-        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button>'
         +'<input type="checkbox" data-act="pend-check" data-id="'+l.id+'" '+(selectedPend[l.id]?"checked":"")
         +' aria-label="剔選" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">'
         +'<span class="order-idx">'+(idx+1)+'</span>'
@@ -1545,7 +1544,7 @@ function orderHtml(){
         +'<div style="color:var(--dim);font-size:13px">'+esc(l.phone)
         +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
         +(l.note?' · '+esc(l.note):"")+' <span class="chip-st">未打</span></div></div>'
-        +'</div>';
+        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button></div>';
     }).join("")
     +(list.length===0?'<p class="hint">搵唔到待打客戶。</p>':"")
     +'</div></section>';
@@ -1577,19 +1576,18 @@ function orderHtml(){
       +(doneList.length===0?'<p class="hint">搵唔到已打完客戶。</p>':"")
       +doneList.map(function(l){
         var oc=outcomeColor(l.outcome),win=l.outcome==="win";
-        return'<div class="lead-row" style="align-items:flex-start">'
+        return'<div class="lead-row" style="padding:7px 10px;gap:8px">'
+          +(win?'<span style="width:24px;flex:none"></span>'
+               :'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
+                 +' aria-label="剔選再打" style="width:22px;height:22px;flex:none;accent-color:var(--pri)">')
           +'<div style="flex:1;min-width:0">'
-          +'<div><span class="nm">'+esc(l.name||"（冇稱呼）")+'</span> '
+          +'<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="nm">'+esc(l.name||"（冇稱呼）")+'</span> '
           +'<span class="ph">'+esc(l.phone)+'</span></div>'
-          +'<div style="color:var(--dim);font-size:12px">'
+          +'<div style="color:var(--dim);font-size:11.5px;line-height:1.3">'
           +(l.lastCall?esc(l.lastCall):"")
-          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div>'
-          +(win?"":'<div class="row" style="margin-top:6px;align-items:center">'
-            +'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
-            +' aria-label="剔選再打" style="width:24px;height:24px;flex:none;accent-color:var(--pri)">'
-            +'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:8px 10px">隊頭再打</button></div>')
-          +'</div>'
+          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
           +statusSelectHtml(l)
+          +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:7px 8px">隊頭再打</button>')
           +'</div>';
       }).join("")+'</section>';
   }
