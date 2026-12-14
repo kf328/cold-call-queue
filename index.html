@@ -1462,7 +1462,7 @@ function dialHtml(){
       +'<p>用自己 Google 帳戶登入，揀自己份 Sheets 名單，排好隊逐個打；結果寫返 Sheets 兼成行 highlight。冇 Sheets 都可以貼上 Excel 內容或者匯入 CSV。</p>'
       +'<div class="row"><button class="btn pri" data-act="go-import">匯入名單</button>'
       +'<button class="btn acc" data-act="start-demo">試 Demo（5 個假客）</button></div>'
-      +'<p class="hint" style="margin-top:14px">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。</p></section>'
+      +'</section>'
       +privacyCard();
   }
   if(winHoldLead())return bannersHtml()+winHoldHtml();
@@ -1567,7 +1567,6 @@ function orderHtml(){
       +outcomeDefs().filter(function(o){return o.id!=="win"}).map(function(o){
         return'<option value="'+o.id+'">全剔：'+esc(o.name)+'</option>'}).join("")
       +'</select>'
-      +'<button class="btn ghost" data-act="done-select-all">全剔</button>'
       +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
       +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>放入隊頭再打（'+selN+'）</button></div>'
       +'<input type="search" id="done-search" placeholder="搜尋已打完稱呼或電話…" value="'+esc(doneSearchDraft)+'" aria-label="搜尋已打完客戶" style="margin-bottom:10px">'
@@ -1597,7 +1596,7 @@ function statusSelectHtml(l){
   return'<select data-status-id="'+l.id+'" aria-label="改狀態" style="flex:none;width:auto;padding:8px 6px;font-weight:800;background:'
     +esc(outcomeColor(l.outcome))+';color:'+textOn(outcomeColor(l.outcome))+'">'
     +outcomeDefs().map(function(o){
-      var dot={win:"🟢",noanswer:"🟡",notinterested:"🟠",followup:"🔵",wrong:"🟣",badclient:"🔴"}[o.id]||"⚪";
+      var dot={win:"🟢",noanswer:"🟡",notinterested:"🟠",followup:"🔵",wrongdata:"🟣",badclient:"🔴"}[o.id]||"⚪";
       return'<option value="'+o.id+'"'+(o.id===l.outcome?" selected":"")+'>'+dot+" "+esc(o.name)+'</option>'}).join("")
     +'</select>';
 }
@@ -1647,7 +1646,6 @@ function followPageHtml(){
       +(store.demo
         ?'<button class="btn pri" data-act="follow-call" data-id="'+l.id+'">打返</button>'
         :'<a class="btn pri" href="'+esc(callUrl(l.phone))+'">打返</a>')
-      +'<button class="btn ghost" data-act="mark-followed" data-id="'+l.id+'">'+(l.followed?"取消跟進":"✓ 跟進")+'</button>'
       +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">隊頭再打</button>':"")
       +'</div></div>';
   }).join("")+'</section>';
@@ -1801,7 +1799,7 @@ function settingsHtml(){
     +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
         +'<section class=\"card\"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p></section>'
-    +'<p class="mini">iPhone Safari：㩒分享掣 →「加入主畫面」。Android Chrome：選單 →「安裝應用程式／加入主畫面」。之後開工一㩒圖示就入到排隊器。</p></section>'
+    +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
     +confirmBtn("clear-list","清除現有名單","clear-list")
@@ -2135,6 +2133,10 @@ document.addEventListener("input",function(e){
   }
 });
 document.addEventListener("change",function(e){
+  if(e.target.id==="done-select-result"){
+    var rv=e.target.value;
+    doneLeads().forEach(function(l){if(l.outcome!=="win"&&(!rv||l.outcome===rv))selectedDone[l.id]=true});
+    render();return}
   var sid=e.target.getAttribute&&e.target.getAttribute("data-status-id");
   if(sid){changeStatus(sid,e.target.value);return}
   var id=e.target.id;
