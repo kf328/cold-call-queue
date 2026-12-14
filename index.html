@@ -91,7 +91,7 @@ input[type=datetime-local]{height:52px}
 .outcomes button.oc1{background:#00FF00}
 .outcomes button.oc2{background:#FFFF00}
 .outcomes button.oc3{background:#FF9900}
-.outcomes button.oc4{background:#0000FF}
+.outcomes button.oc4{background:#9FC5E8}
 .outcomes button.oc5{background:#9900FF}
 .outcomes button.oc6{background:#FF0000}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid rgba(19,33,27,.18)}
@@ -260,7 +260,7 @@ var DEF_OUTCOMES=[
   {id:"win",name:"上客",color:"#00FF00"},
   {id:"noanswer",name:"未能接通",color:"#FFFF00"},
   {id:"notinterested",name:"沒興趣",color:"#FF9900"},
-  {id:"followup",name:"再跟進",color:"#0000FF"},
+  {id:"followup",name:"再跟進",color:"#9FC5E8"},
   {id:"wrongdata",name:"資料錯",color:"#9900FF"},
   {id:"badclient",name:"西客",color:"#FF0000"}];
 /* 舊預設色：用緊舊預設（未自己改過）嘅自動轉新預設，自己改過嘅唔覆蓋 */
@@ -343,7 +343,7 @@ if(store.settings.pauseSec==null)store.settings.pauseSec=3;
 if(store.settings.autoNext==null)store.settings.autoNext=true;
 if(store.settings.callLink==null)store.settings.callLink="";
 if(store.settings.cc==="+66")store.settings.cc="+852";
-var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#0000FF","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
+var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#9FC5E8","#0000ff":"#9FC5E8","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
 if(store.settings.outcomes)store.settings.outcomes.forEach(function(o){var k=String(o.color||"").toLowerCase();if(RAW_OC[k])o.color=RAW_OC[k]});
 store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true;
 store.paused=false;store.ended=false;store.ringing=null; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
@@ -819,7 +819,6 @@ function dialNow(lead,isAuto){
   if(!lead)return;
   lead.dials=(lead.dials||0)+1;save();
   autoDial=isAuto?{leadId:lead.id,name:lead.name||"",phone:lead.phone}:null;
-  startRing(lead);
   var who=(lead.name?lead.name+" ":"")+lead.phone;
   if(store.demo){
     simCalling=true;render();
@@ -1800,7 +1799,7 @@ function settingsHtml(){
         +'</div></div>';
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
-    +'<p class="hint">預設：1 上客綠 #00FF00、2 未能接通黃 #FFFF00、3 沒興趣橙 #FF9900、4 再跟進藍 #0000FF、5 資料錯紫 #9900FF、6 西客紅 #FF0000。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
+    +'<p class="hint">預設：1 上客綠 #00FF00、2 未能接通黃 #FFFF00、3 沒興趣橙 #FF9900、4 再跟進淺藍 #9FC5E8、5 資料錯紫 #9900FF、6 西客紅 #FF0000。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
@@ -1948,8 +1947,8 @@ document.addEventListener("click",function(e){
   else if(act==="go-settings"){view="settings";render()}
   else if(act==="start-demo")startDemo();
   else if(act==="exit-demo")exitDemo();
-  else if(act==="call-out"){autoDial=null;startRing(current())}
-  else if(act==="sim-call"){autoDial=null;simCalling=true;startRing(current());render();toast("模擬撥號中…（Demo，唔會真打）")}
+  else if(act==="call-out"){autoDial=null}
+  else if(act==="sim-call"){autoDial=null;simCalling=true;render();toast("模擬撥號中…（Demo，唔會真打）")}
   else if(act==="ring-noanswer"){
     var rl2=ringLead();clearRing();
     if(rl2&&current()&&current().id===rl2.id)recordOutcome("noanswer");
@@ -2299,8 +2298,7 @@ document.addEventListener("visibilitychange",function(){
   if(view==="dial")render();
 });
 render();
-ensureBreakTimer();
-ensureRingTimer();
+store.ringing=null;
 </script>
 </body>
 </html>
