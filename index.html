@@ -875,6 +875,7 @@ function ringButtonsHtml(){
   return'<button class="btn pri" data-act="ring-answered" style="font-size:20px;padding:16px">✅ 有人聽 — 直接揀結果</button>'
     +'<button class="btn" data-act="ring-noanswer" style="background:'+esc(outcomeColor("noanswer"))+';color:'+textOn(outcomeColor("noanswer"))+'">🟨 '
     +esc(outcomeName("noanswer"))+'，去下一個</button>'
+    +'<button class="btn blue" data-act="redial">🔁 重新致電</button>'
     +'<button class="btn ghost" data-act="ring-wait">再等 '+sec+' 秒</button>'
     +'<button class="btn ghost" data-act="ring-off">🔕 關閉呢個提示功能</button>';
 }
@@ -905,6 +906,7 @@ function callUrl(phone){
 }
 function dialNow(lead,isAuto){
   if(!lead)return;
+  lead.dials=(lead.dials||0)+1;save();
   autoDial=isAuto?{leadId:lead.id,name:lead.name||"",phone:lead.phone}:null;
   startRing(lead);
   var who=(lead.name?lead.name+" ":"")+lead.phone;
@@ -1524,6 +1526,7 @@ function dialHtml(){
     h+='<a class="call-btn" data-act="call-out" href="'+esc(callUrl(lead.phone))+'">'+ICONS.dial+'打出去</a>';
   }
   h+='<button class="answered-btn" data-act="answered">✅ 有人聽 — 直接揀結果</button>';
+  h+='<button class="btn blue block" data-act="redial" style="margin-top:10px;font-size:17px;padding:14px">🔁 重新致電'+(lead.dials?'（已打 '+lead.dials+' 次）':"")+'</button>';
   h+='<div class="row" style="margin-top:10px">'
     +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
     +'<button class="btn ghost" data-act="skip">跳過，排去最後</button>'
@@ -2023,6 +2026,10 @@ document.addEventListener("click",function(e){
       var sc2=document.getElementById("answered-script");if(sc2)sc2.scrollTop=st;
       if(!sc2)window.scrollTo(0,wy);
     }
+  }
+  else if(act==="redial"){
+    var rl3=ringLead()||current();clearRing();
+    if(rl3){toast("重新致電："+(rl3.name?rl3.name+" ":"")+rl3.phone);dialNow(rl3,false)}
   }
   else if(act==="ring-off"){
     store.settings.ring.enabled=false;clearRing();save();render();
