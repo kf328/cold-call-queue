@@ -887,8 +887,8 @@ function pickLead(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   cancelCountdown();clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  noteDraft="";save();view="dial";render();window.scrollTo(0,0);
-  toast("目前客戶："+(lead.name||lead.phone));
+  noteDraft="";save();render();
+  toast("已置頂："+(lead.name||lead.phone));
 }
 function applyOrder(ids){
   ids.forEach(function(id,i){
@@ -1418,8 +1418,7 @@ function winHoldHtml(){
     +(l.note?'<p class="mini">備註：'+esc(l.note)+'</p>':"")
     +'<p class="mini" style="font-weight:900;font-size:16px">今日已上客 '+winsToday+' 個'
     +(nxt?" · 下一個："+esc(nxt.name||"（冇稱呼）")+" "+esc(nxt.phone):" · 呢批名單打完")+'</p>'
-    +'<div class="row" style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp 跟進</a>'
-    +'<button class="btn blue" data-act="line-copy" data-id="'+l.id+'">複製訊息去 LINE</button></div>'
+    +'<div class="row" style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href='https://signal.me/#p/'+esc(dialNumber(l.phone))+'">Signal 跟進</a></div>'
     +'<div class="win-actions">'
     +'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>'
     +'</div>'
@@ -1502,11 +1501,11 @@ function dialHtml(){
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
     +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
-    +'<h3 style="margin:18px 0 0;font-size:15px">回電（揀幾多號幾點，㩒「排回電」記為「'+esc(outcomeName("followup"))+'」並打下一個）</h3>'
+    +'<h3 style="margin:18px 0 0;font-size:15px">回電（揀幾多號幾點）</h3>'
     +'<div class="row" style="margin-top:10px;align-items:stretch">'
     +'<select id="cb-date" aria-label="回電日期" style="flex:2">'+cbDateOpts()+'</select>'
     +'<select id="cb-time" aria-label="回電時間" style="flex:1">'+cbTimeOpts()+'</select>'
-    +'<button class="btn pri" data-act="cb-pick" style="flex:1">排回電</button></div>'
+    +'<button class="btn" data-act="cb-pick" style="flex:1;background:'+esc(outcomeColor("followup"))+';color:'+textOn(outcomeColor("followup"))+'">'+esc(outcomeName("followup"))+'</button></div>'
     +'</section>';
   return h;
 }
@@ -1522,9 +1521,9 @@ function orderHtml(){
   var q=orderSearchDraft.trim().toLowerCase();
   var list=pend.filter(function(l){return!q||(l.name+" "+l.phone).toLowerCase().indexOf(q)>=0});
   h+='<section class="card"><h2>名單次序（待打 '+pend.length+' 個）</h2>'
-    +'<p class="mini">拖曳 ☰ 手柄或者用 ↑↓ 排打嘅次序，排好即刻儲存，重新整理都唔會唔見；㩒「揀佢打」即刻以嗰個客做目前客戶。左右滑動可以切換版面。</p>'
+    +'<p class="mini">拖曳 ☰ 手柄或者用 ↑↓ 排打嘅次序，排好即刻儲存，重新整理都唔會唔見；㩒「置頂」排去隊頭。左右滑動可以切換版面。</p>'
     +'<input type="search" id="order-search" placeholder="搜尋稱呼或電話…" value="'+esc(orderSearchDraft)+'" aria-label="搜尋待打客戶">'
-    +(q?'<p class="hint">搜尋中唔可以拖曳排序，清除搜尋先排次序；「揀佢打」照用得。</p>':"")
+    +(q?'<p class="hint">搜尋中唔可以拖曳排序，清除搜尋先排次序；「置頂」照用得。</p>':"")
     +confirmBtn("clear-list-order","🗑 一鍵清除成份名單","clear-list")
     +'<div id="order-list">'
     +list.map(function(l){
@@ -1539,7 +1538,7 @@ function orderHtml(){
         +(l.note?' · '+esc(l.note):"")+' <span class="chip-st">未打</span></div></div>'
         +'<button class="icon-btn" data-act="move-up" data-id="'+l.id+'" aria-label="上移" '+((q||idx===0)?"disabled":"")+'>↑</button>'
         +'<button class="icon-btn" data-act="move-down" data-id="'+l.id+'" aria-label="下移" '+((q||idx===pend.length-1)?"disabled":"")+'>↓</button>'
-        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'">揀佢打</button></div>';
+        +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button></div>';
     }).join("")
     +(list.length===0?'<p class="hint">搵唔到待打客戶。</p>':"")
     +'</div></section>';
@@ -1559,7 +1558,12 @@ function orderHtml(){
       +'<button class="btn '+(orderSort==="result"?"pri":"ghost")+'" data-act="order-sort" data-v="result">按結果排</button>'
       +'<button class="btn '+(orderSort==="time"?"pri":"ghost")+'" data-act="order-sort" data-v="time">按撥打時間排</button></div>'
       +'<div class="row" style="margin-bottom:10px">'
-      +'<button class="btn ghost" data-act="done-select-all">全剔（非上客）</button>'
+      +'<select id="done-select-result" aria-label="全剔邊種結果" style="flex:1">'
+      +'<option value="">全剔：全部（非上客）</option>'
+      +outcomeDefs().filter(function(o){return o.id!=="win"}).map(function(o){
+        return'<option value="'+o.id+'">全剔：'+esc(o.name)+'</option>'}).join("")
+      +'</select>'
+      +'<button class="btn ghost" data-act="done-select-all">全剔</button>'
       +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
       +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>放入隊頭再打（'+selN+'）</button></div>'
       +'<input type="search" id="done-search" placeholder="搜尋已打完稱呼或電話…" value="'+esc(doneSearchDraft)+'" aria-label="搜尋已打完客戶" style="margin-bottom:10px">'
@@ -1575,12 +1579,29 @@ function orderHtml(){
           +'<div class="ph">'+esc(l.phone)
           +(l.lastCall?' · '+esc(l.lastCall):"")
           +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
-          +'<span class="st"'+(oc?' style="background:'+oc+';color:'+textOn(oc)+'"':"")+'>'+esc(outcomeName(l.outcome))+'</span>'
+          +statusSelectHtml(l)
           +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:8px 10px">隊頭再打</button>')
           +'</div>';
       }).join("")+'</section>';
   }
   return h;
+}
+function statusSelectHtml(l){
+  return'<select data-status-id="'+l.id+'" aria-label="改狀態" style="flex:none;width:auto;padding:8px 6px;font-weight:800;background:'
+    +esc(outcomeColor(l.outcome))+';color:'+textOn(outcomeColor(l.outcome))+'">'
+    +outcomeDefs().map(function(o){
+      return'<option value="'+o.id+'"'+(o.id===l.outcome?" selected":"")+'>'+esc(o.name)+'</option>'}).join("")
+    +'</select>';
+}
+function changeStatus(id,outcome){
+  var l=store.leads.filter(function(x){return x.id===id})[0];if(!l||l.outcome===outcome)return;
+  l.outcome=outcome;l.lastCall=nowStr();l.calledAt=new Date().toISOString();
+  if(outcome!=="followup")l.callback="";
+  if(l.spreadsheetId)l.pendingSync=true;
+  save();render();
+  toast("已改狀態："+(l.name||l.phone)+" — "+outcomeName(outcome));
+  if(l.spreadsheetId&&!store.demo)syncLead(l).then(function(ok){
+    if(ok)render();else toast("寫返 Sheets 失敗，已保留待同步")});
 }
 function followPageHtml(){
   var h=bannersHtml();
@@ -1604,7 +1625,7 @@ function followPageHtml(){
     var oc=outcomeColor(l.outcome);
     return'<div class="follow-item"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
       +'<span style="font-weight:900;font-size:18px">'+esc(l.name||"（冇稱呼）")+'</span>'
-      +'<span class="st chip-st" style="background:'+oc+';color:'+textOn(oc)+';font-size:12.5px">'+esc(outcomeName(l.outcome))+'</span>'
+      +statusSelectHtml(l)
       +(l.followed?'<span class="chip-st" style="background:var(--pri-soft);color:var(--pri);font-size:12.5px">✓ 已跟進</span>':"")
       +'</div><div style="color:var(--dim);font-size:14px;margin-top:3px">'+esc(l.phone)
       +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
@@ -1718,24 +1739,6 @@ function importHtml(){
   h+=''
     +'<button class="btn bad block" data-act="clear-history">清除打過嘅號碼記錄</button>'
     +'</section>';
-  if(store.leads.length){
-    var q=searchDraft.trim().toLowerCase();
-    var list=store.leads.slice().sort(function(a,b){return a.position-b.position})
-      .filter(function(l){return!q||(l.name+" "+l.phone).toLowerCase().indexOf(q)>=0});
-    h+='<section class="card"><h2>現有名單（已打 '+doneLeads().length+' / '+store.leads.length+'）</h2>'
-      +'<input type="search" id="search" placeholder="搜尋稱呼或電話…" value="'+esc(searchDraft)+'" aria-label="搜尋名單">'
-      +'<div style="margin-top:8px">'
-      +list.slice(0,200).map(function(l){
-        var oc=outcomeColor(l.outcome);
-        return'<div class="lead-row"><div><div class="nm">'+esc(l.name||"（冇稱呼）")+'</div><div class="ph">'+esc(l.phone)+(l.pendingSync?" · 待同步":"")+'</div></div>'
-          +'<span class="st"'+(oc?' style="background:'+oc+';color:'+textOn(oc)+'"':"")+'>'+esc(l.outcome?outcomeName(l.outcome):"未打")+'</span>'
-          +(l.outcome==="noanswer"?'<button class="del" data-act="recycle-lead" data-id="'+l.id+'" style="color:var(--pri)" aria-label="回收到隊尾">回收</button>':"")
-          +'<button class="del" data-act="del-lead" data-id="'+l.id+'" aria-label="刪除">刪</button></div>';
-      }).join("")
-      +(list.length>200?'<p class="hint">只顯示頭 200 個，搜尋可以收窄。</p>':"")
-      +(list.length===0?'<p class="hint">搵唔到符合嘅記錄。</p>':"")
-      +'</div></section>';
-  }
   return h;
 }
 function reportHtml(){
@@ -1988,7 +1991,8 @@ document.addEventListener("click",function(e){
   else if(act==="order-sort"){orderSort=el.getAttribute("data-v");render()}
   else if(act==="done-check"){if(selectedDone[id])delete selectedDone[id];else selectedDone[id]=true;render()}
   else if(act==="done-select-all"){
-    doneLeads().forEach(function(l){if(l.outcome!=="win")selectedDone[l.id]=true});render()}
+    var rv=(document.getElementById("done-select-result")||{}).value||"";
+    doneLeads().forEach(function(l){if(l.outcome!=="win"&&(!rv||l.outcome===rv))selectedDone[l.id]=true});render()}
   else if(act==="done-clear"){selectedDone={};render()}
   else if(act==="done-queue-selected"){
     var sel=doneLeads().filter(function(l){return l.outcome!=="win"&&selectedDone[l.id]});
@@ -2116,6 +2120,8 @@ document.addEventListener("input",function(e){
   }
 });
 document.addEventListener("change",function(e){
+  var sid=e.target.getAttribute&&e.target.getAttribute("data-status-id");
+  if(sid){changeStatus(sid,e.target.value);return}
   var id=e.target.id;
   if(id==="auto-next"||id==="set-autonext"){
     store.settings.autoNext=e.target.checked;save();render();
