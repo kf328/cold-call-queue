@@ -875,7 +875,8 @@ function ringButtonsHtml(){
   return'<button class="btn pri" data-act="ring-answered" style="font-size:20px;padding:16px">✅ 有人聽 — 直接揀結果</button>'
     +'<button class="btn" data-act="ring-noanswer" style="background:'+esc(outcomeColor("noanswer"))+';color:'+textOn(outcomeColor("noanswer"))+'">🟨 '
     +esc(outcomeName("noanswer"))+'，去下一個</button>'
-    +'<button class="btn ghost" data-act="ring-wait">再等 '+sec+' 秒</button>';
+    +'<button class="btn ghost" data-act="ring-wait">再等 '+sec+' 秒</button>'
+    +'<button class="btn ghost" data-act="ring-off">🔕 關閉呢個提示功能</button>';
 }
 function ringCardHtml(){
   var l=ringLead();if(!l||ringRemainingMs()<=0)return"";
@@ -2022,6 +2023,10 @@ document.addEventListener("click",function(e){
       var sc2=document.getElementById("answered-script");if(sc2)sc2.scrollTop=st;
       if(!sc2)window.scrollTo(0,wy);
     }
+  }
+  else if(act==="ring-off"){
+    store.settings.ring.enabled=false;clearRing();save();render();
+    toast("響鈴超時提示已關閉，設定入面可以開返");
   }
   else if(act==="ring-wait"){
     if(store.ringing){store.ringing.startedAt=Date.now();save();ensureRingTimer();render();
