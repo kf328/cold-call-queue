@@ -88,12 +88,12 @@ input[type=datetime-local]{height:52px}
 .outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .outcomes button{border-radius:14px;padding:16px 4px;font-size:16px;font-weight:800;color:#13211b;min-height:64px;border:1px solid rgba(19,33,27,.14)}
 .outcomes button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.7);font-size:14px;margin-right:5px;vertical-align:-6px}
-.outcomes button.oc1{background:#93C47D}
-.outcomes button.oc2{background:#FFD966}
-.outcomes button.oc3{background:#F6B26B}
-.outcomes button.oc4{background:#6FA8DC}
-.outcomes button.oc5{background:#B4A7D6}
-.outcomes button.oc6{background:#E06666}
+.outcomes button.oc1{background:#00C853}
+.outcomes button.oc2{background:#FFEA00}
+.outcomes button.oc3{background:#FF6D00}
+.outcomes button.oc4{background:#2979FF}
+.outcomes button.oc5{background:#AA00FF}
+.outcomes button.oc6{background:#FF1744}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid rgba(19,33,27,.18)}
 .legend{display:flex;flex-wrap:wrap;gap:8px}
 .legend span{padding:8px 12px;border-radius:99px;font-weight:800;font-size:14px;color:#13211b;border:1px solid rgba(19,33,27,.14)}
@@ -228,7 +228,7 @@ body.answered-open{overflow:hidden}
 .answered-top .script-toggle button{padding:8px 14px;min-height:42px;font-size:14.5px}
 .answered-overlay.no-script .answered-outcomes{flex:1 1 auto;height:auto;min-height:0}
 .answered-overlay.no-script .answered-outcomes button{font-size:26px;border-radius:20px}
-.win-card{border:2.5px solid #93C47D;text-align:center;padding:26px 18px}
+.win-card{border:2.5px solid #00C853;text-align:center;padding:26px 18px}
 .win-card h2{font-size:34px;margin:0 0 6px}
 .win-card .nm{font-size:36px;font-weight:900;line-height:1.2;word-break:break-word}
 .win-card .ph{font-size:22px;font-weight:700;color:var(--dim);margin:2px 0 10px}
@@ -253,18 +253,18 @@ body.answered-open{overflow:hidden}
 "use strict";
 var LS_KEY="coldcall_github_v1";
 var DEF_OUTCOMES=[
-  {id:"win",name:"上客",color:"#93C47D"},
-  {id:"noanswer",name:"未能接通",color:"#FFD966"},
-  {id:"notinterested",name:"沒興趣",color:"#F6B26B"},
-  {id:"followup",name:"再跟進",color:"#6FA8DC"},
-  {id:"wrongdata",name:"資料錯",color:"#B4A7D6"},
-  {id:"badclient",name:"西客",color:"#E06666"}];
+  {id:"win",name:"上客",color:"#00C853"},
+  {id:"noanswer",name:"未能接通",color:"#FFEA00"},
+  {id:"notinterested",name:"沒興趣",color:"#FF6D00"},
+  {id:"followup",name:"再跟進",color:"#2979FF"},
+  {id:"wrongdata",name:"資料錯",color:"#AA00FF"},
+  {id:"badclient",name:"西客",color:"#FF1744"}];
 /* 舊預設色：用緊舊預設（未自己改過）嘅自動轉新預設，自己改過嘅唔覆蓋 */
-var OLD_DEF_COLORS={win:["#CFE2F3","#9FC5E8"],noanswer:["#FFE699"],notinterested:["#F9CB9C"],
-  followup:["#9FC5E8"],wrongdata:["#D9D2E9"],badclient:["#F4CCCC"]};
+var OLD_DEF_COLORS={win:["#CFE2F3","#9FC5E8","#93C47D"],noanswer:["#FFE699","#FFD966"],notinterested:["#F9CB9C","#F6B26B"],
+  followup:["#9FC5E8","#6FA8DC"],wrongdata:["#D9D2E9","#B4A7D6"],badclient:["#F4CCCC","#E06666"]};
 var LEGACY_OUTCOMES=["有興趣","要跟進","冇人聽","拒絕","錯號碼","已成交"];
 var LEGACY_MAP={"有興趣":"win","已成交":"win","要跟進":"followup","冇人聽":"noanswer","拒絕":"notinterested","錯號碼":"wrongdata"};
-var OC_PALETTE=["#93C47D","#FFD966","#F6B26B","#6FA8DC","#B4A7D6","#E06666","#9FC5E8","#E691B8"];
+var OC_PALETTE=["#00C853","#FFEA00","#FF6D00","#2979FF","#AA00FF","#FF1744","#9FC5E8","#E691B8"];
 function defOutcomes(){return DEF_OUTCOMES.map(function(d){return{id:d.id,name:d.name,color:d.color}})}
 function outcomeDefs(){
   var o=store.settings.outcomes;
@@ -1796,7 +1796,7 @@ function settingsHtml(){
         +'</div></div>';
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
-    +'<p class="hint">預設：1 上客綠 #93C47D、2 未能接通黃 #FFD966、3 沒興趣橙 #F6B26B、4 再跟進較深淺藍 #6FA8DC、5 資料錯淺紫 #B4A7D6、6 西客紅 #E06666。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
+    +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
      +'<section class="card"><h2>第三方通話 App Link</h2>'
     +'<p class="mini">㩒「打出去」開咗普通電話、唔係 SIMPlus，就喺度揀或者填通話 App 嘅 link 格式，之後所有撥號（包括自動打下一個）都會用呢條 link。{號碼} 會自動換成客人電話。</p>'
     +'<label class="f" for="set-call-preset">快速揀</label>'
