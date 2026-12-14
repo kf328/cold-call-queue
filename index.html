@@ -155,8 +155,9 @@ details.card summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0
 .auto-line.on{background:var(--pri-soft);color:var(--pri)}
 .auto-line.off{background:var(--acc-soft);color:var(--acc)}
 .auto-line .btn{flex:none;margin-left:auto;padding:8px 14px;min-height:42px;font-size:14px}
-.auto-banner{border:2px solid var(--pri);background:var(--pri-soft);text-align:center}
-.auto-banner h2{font-size:21px;line-height:1.4}
+.set-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0}.set-arrow{font-size:18px;color:var(--dim)}
+.auto-banner{border:1.5px solid var(--pri);background:var(--pri-soft);text-align:center;padding:8px 12px;margin-bottom:10px}
+.auto-banner h2{font-size:15px;line-height:1.3;margin:0}.auto-banner p{margin:2px 0 0;font-size:12.5px}
 .ring-card{border:2px solid var(--acc);text-align:center}
 .ring-remain{font-size:44px;font-weight:900;color:var(--acc);line-height:1.15;font-variant-numeric:tabular-nums}
 .ring-overlay{position:fixed;inset:0;z-index:60;background:rgba(10,20,15,.74);display:grid;place-items:center;padding:18px}
@@ -307,7 +308,7 @@ var idc=0;
 function uid(){idc++;return Date.now().toString(36)+"-"+idc+"-"+Math.random().toString(36).slice(2,7)}
 function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:false,ended:false,
   counters:{calls:0,wins:0},winHold:null,breakUntil:0,breakDone:false,breakStats:{calls:0,wins:0},breakReason:"",breakTotalMs:0,ringing:null,
-  settings:{script:DEF_SCRIPT,scriptEnabled:true,scriptTick:true,scriptUse:[],msg:DEF_MSG,cc:"+66",callLink:"",autoNext:true,pauseSec:3,winPause:true,skipHistory:true,skipDone:true,
+  settings:{script:DEF_SCRIPT,scriptEnabled:true,scriptTick:true,scriptUse:[],msg:DEF_MSG,cc:"+852",callLink:"",autoNext:true,pauseSec:3,winPause:true,skipHistory:true,skipDone:true,
     outcomes:defOutcomes(),
     break:{enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5},
     ring:{enabled:true,seconds:15}},
@@ -334,7 +335,8 @@ if(store.winHold===undefined)store.winHold=null;
 if(!Array.isArray(store.settings.scriptUse))store.settings.scriptUse=[];
 if(store.settings.pauseSec==null)store.settings.pauseSec=3;
 if(store.settings.autoNext==null)store.settings.autoNext=true;
-if(store.settings.callLink==null)store.settings.callLink=""; /* 自動撥打預設開，舊存檔冇呢項都當開 */
+if(store.settings.callLink==null)store.settings.callLink="";
+if(store.settings.cc==="+66")store.settings.cc="+852"; /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
 if(store.paused==null)store.paused=false;
 if(store.ended==null)store.ended=false;
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
@@ -1081,7 +1083,7 @@ function gValid(){return!!gToken&&gTokenExp>Date.now()+30000}
 function gSetMsg(m,kind){gMsg=m;gMsgKind=kind||"ok"}
 function gLogin(){
   var g=store.google;
-  if(!g.clientId.trim()){view="settings";render();toast("請先喺設定填 Google Client ID（管理員設定）");return Promise.reject(new Error("no client id"))}
+  if(!g.clientId.trim()){view="settings";render();toast("Google 連接未設定好，請聯絡管理員");return Promise.reject(new Error("no client id"))}
   return loadScript("https://accounts.google.com/gsi/client").then(function(){
     return new Promise(function(res,rej){
       var client=google.accounts.oauth2.initTokenClient({client_id:g.clientId.trim(),scope:SCOPES,
@@ -1134,7 +1136,7 @@ function currentManual(){
   return!!(e&&e.manual);
 }
 function pickSheet(){
-  if(!gConfigured()){view="settings";render();toast("請先完成管理員設定（Client ID／API Key／App ID）");return}
+  if(!gConfigured()){view="settings";render();toast("Google 連接未設定好，請聯絡管理員");return}
   gBusy=true;gSetMsg("登入 Google 中…");render();
   gEnsure().then(function(){
     return loadScript("https://apis.google.com/js/api.js");
@@ -1661,8 +1663,7 @@ function googleCardHtml(){
   var g=store.google,h='<section class="card"><h2>Google Sheets 名單</h2>';
   if(gMsg)h+='<div class="banner '+(gMsgKind==="err"?"err":"sync")+'" style="margin-bottom:12px">'+esc(gMsg)+'</div>';
   if(!gConfigured()){
-    h+='<p class="mini">網站管理員未完成 Google 設定，所以暫時未用到登入拉 Sheets（手動匯入照用得）。管理員去「設定 → 管理員設定」填 Client ID、API Key 同 App ID，頁面有完整教學。</p>'
-      +'<button class="btn pri block" data-act="go-settings">去管理員設定</button></section>';
+    h+='<p class="mini">Google 連接未設定好，請聯絡管理員（手動匯入照用得）。</p></section>';
     return h;
   }
   h+='<p class="mini">'+(store.google.email?"已登入："+esc(store.google.email):"用你自己 Google 帳戶登入，只會存取你親手揀嗰份檔案。")+'</p>'
@@ -1713,7 +1714,10 @@ function importDoneHtml(){
     +'</section>';
 }
 function importHtml(){
-  var h=bannersHtml()+importDoneHtml()+googleCardHtml();
+  var h=bannersHtml()+importDoneHtml()+googleCardHtml()
+    +'<section class="card"><h2>Sheets 欄位對應</h2>'+currentMappingSummaryHtml()
+    +'<p class="mini">每份 Sheets（檔案＋分頁）各自記住自己嘅欄位對應、標題行同開始行數，存喺呢部機，唔會互相覆蓋。</p>'
+    +'<button class="btn pri block" data-act="reselect-columns">重新揀欄位</button></section>';
   h+='<section class="card"><h2>手動匯入</h2>'
     +'<p class="mini">喺 Excel／Google Sheets 複製成份名單貼入下面，或者揀 CSV 檔。貼完先預覽，再手動揀邊欄係稱呼、邊欄係電話，格式唔同都處理到。自動去重。</p>'
     +'<label class="f" for="import-text">貼上名單</label>'
@@ -1810,22 +1814,8 @@ function settingsHtml(){
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
     +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
-     +'<section class="card"><h2>第三方通話 App Link</h2>'
-    +'<p class="mini">㩒「打出去」開咗普通電話、唔係 SIMPlus，就喺度揀或者填通話 App 嘅 link 格式，之後所有撥號（包括自動打下一個）都會用呢條 link。{號碼} 會自動換成客人電話。</p>'
-    +'<label class="f" for="set-call-preset">快速揀</label>'
-    +'<select id="set-call-preset">'
-    +'<option value="">SIMPlus 預設通話（tel:，預設）</option>'
-    +'<option value="simplus://call?number={號碼}">SIMPlus 試法 1：simplus://call?number={號碼}</option>'
-    +'<option value="simplus://{號碼}">SIMPlus 試法 2：simplus://{號碼}</option>'
-    +'<option value="simplus://dial?number={號碼}">SIMPlus 試法 3：simplus://dial?number={號碼}</option>'
-    +'<option value="whatsapp://send?phone={號碼}">WhatsApp 通話／訊息</option>'
-    +'</select>'
-    +'<label class="f" for="set-call-link">通話 App Link 格式（自訂）</label>'
-    +'<input type="text" id="set-call-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 simplus://call?number={號碼}，留空=SIMPlus 預設通話" value="'+esc(s.callLink||"")+'">'
-    +'<p class="hint">而家用緊：<b>'+esc(s.callLink?s.callLink:"tel:{號碼}（SIMPlus 預設通話）")+'</b>。SIMPlus 官方冇公開 link 格式，上面三種要逐種試：揀完㩒下面「試開」，開到 SIMPlus 並帶住號碼就係啱嗰種；開唔到或者彈錯誤就試下一種。亦記得喺 iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus。</p>'
-    +(current()?'<a class="btn pri block" href="'+esc(callUrl(current().phone))+'">試開（用隊頭號碼 '+esc(current().phone)+'）</a>'
-      :'<p class="hint">匯入名單之後，呢度會有「試開」掣用隊頭號碼試。</p>')
-    +'</section>'
+        +'<section class="card"><h2>通話 App 設定提示</h2>'
+    +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p></section>'
     +'<section class="card"><h2>撥號、停頓同 Break</h2>'
     +'<label class="switch"><input type="checkbox" id="set-autonext" '+(s.autoNext?"checked":"")+'>'
     +'<span>㩒結果即自動打下一個</span></label>'
@@ -1875,35 +1865,13 @@ function settingsHtml(){
     +'<label class="switch"><input type="checkbox" id="set-skip-done" '+(s.skipDone?"checked":"")+'>'
     +'<span>拉 Sheets 時跳過已有結果嘅行<small>結果欄已經係六種回覆之一嘅行唔入隊</small></span></label>'
     +'</section>'
-    +'<section class="card"><h2>Sheets 欄位對應</h2>'
-    +currentMappingSummaryHtml()
-    +'<p class="mini">每份 Sheets（檔案＋分頁）各自記住自己嘅欄位對應同標題行，存喺呢部機：第一份 A 欄係名、B 欄係電話，第二份 C 欄係名、D 欄係電話，下次開返各自自動套用，唔會互相覆蓋。</p>'
-    +'<button class="btn pri block" data-act="reselect-columns">重新揀欄位</button></section>'
-    +'<section class="card"><h2>管理員設定（Google 連接）</h2>'
-    +'<p class="mini">公開俾其他人用之前，網站管理員要先喺 Google Cloud 設定一次，之後每位用戶用自己 Google 帳戶登入、揀自己份 Sheets 就得。以下三項填好會存喺呢部機瀏覽器；部署公開版時，建議將佢哋寫入 HTML 預設值，咁其他人開 link 就直接用到。</p>'
-    +'<label class="f" for="g-client">Google Client ID</label>'
-    +'<input type="text" id="g-client" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 1234567890-abc….apps.googleusercontent.com" value="'+esc(g.clientId)+'">'
-    +'<label class="f" for="g-key">API Key</label>'
-    +'<input type="text" id="g-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Google Cloud API 金鑰" value="'+esc(g.apiKey)+'">'
-    +'<label class="f" for="g-app">App ID（項目編號）</label>'
-    +'<input type="text" id="g-app" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 123456789012" value="'+esc(g.appId)+'">'
-    +'<button class="btn pri block" data-act="save-google" style="margin-top:14px">儲存管理員設定</button>'
-    +'<h3>Google Cloud 要設定嘅嘢（一次過）</h3><ol class="steps">'
-    +'<li>去 <code>console.cloud.google.com</code> 開一個新項目。</li>'
-    +'<li>「API 和服務 → 程式庫」啟用三個 API：<b>Google Sheets API</b>、<b>Google Drive API</b>、<b>Google Picker API</b>。</li>'
-    +'<li>「OAuth 同意畫面」揀「外部」，填應用程式名稱同支援電郵；範圍（scopes）加 <code>drive.file</code> 同 <code>userinfo.email</code>——呢兩個唔係敏感權限，公開俾其他人用唔使做 Google 驗證審核。</li>'
-    +'<li>「憑證 → 建立憑證 → OAuth 用戶端 ID」揀「網頁應用程式」，喺「已授權的 JavaScript 來源」填你 GitHub Pages 網址嘅 origin，例如 <code>https://你的用戶名.github.io</code>（唔好加路徑）。</li>'
-    +'<li>「憑證 → 建立憑證 → API 金鑰」，編輯金鑰加「網站限制（HTTP 參照網址）」：<code>https://你的用戶名.github.io/*</code>。</li>'
-    +'<li>項目編號（App ID）喺「專案設定」或者 OAuth 用戶端 ID 開頭嗰串數字就係。</li>'
-    +'<li>將 Client ID、API Key、App ID 填入上面三格儲存，之後去「名單」頁登入揀檔案試一次。</li></ol>'
-    +'</section>'
     +'<section class="card"><h2>加入主畫面</h2>'
     +'<p class="mini">iPhone Safari：㩒分享掣 →「加入主畫面」。Android Chrome：選單 →「安裝應用程式／加入主畫面」。之後開工一㩒圖示就入到排隊器。</p></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
     +confirmBtn("clear-list","清除現有名單","clear-list")
     +confirmBtn("clear-history","清除打過嘅號碼記錄（"+Object.keys(store.history).length+" 個）","clear-history")
-    +confirmBtn("clear-all","清除全部本機資料（連 Google 設定）","clear-all")
+    +confirmBtn("clear-all","清除全部本機資料","clear-all")
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
@@ -1914,7 +1882,7 @@ function deployHtml(){
     +'<li>將呢個網站存成單一檔案 <code>index.html</code>，上載去 repo 根目錄（Add file → Upload files）。</li>'
     +'<li>去 repo 嘅 <b>Settings → Pages</b>，Source 揀「Deploy from a branch」，Branch 揀 <code>main</code> 同 <code>/ (root)</code>，Save。</li>'
     +'<li>等一兩分鐘，網址會係 <code>https://你的用戶名.github.io/cold-call-queue/</code>，呢條 link 就係公開版，俾邊個都開到。</li>'
-    +'<li>去 Google Cloud 將 <code>https://你的用戶名.github.io</code> 加入 OAuth「已授權的 JavaScript 來源」，API Key 參照網址限制加 <code>https://你的用戶名.github.io/*</code>（詳情見設定頁管理員教學）。</li>'
+    +'<li>去 Google Cloud 將 <code>https://你的用戶名.github.io</code> 加入 OAuth「已授權的 JavaScript 來源」，API Key 參照網址限制加 <code>https://你的用戶名.github.io/*</code>。</li>'
     +'<li>將 Client ID、API Key、App ID 寫入 index.html 嘅預設值再重新上載，其他人開 link 就唔使自己填，直接登入自己 Google 揀自己份 Sheets。</li>'
     +'<li>每位用戶嘅名單同結果只存各自部機，結果寫返各自份 Sheets，互不相干。</li></ol></details>';
 }
@@ -1936,6 +1904,27 @@ function render(){
   if(ansHtml)app.innerHTML+=ansHtml;
   document.body.classList.toggle("answered-open",!!ansHtml);
   document.getElementById("deploy").innerHTML=deployHtml();
+  if(view==="settings")initSettingsCollapse();
+}
+var openSettings={};
+function initSettingsCollapse(){
+  document.querySelectorAll("#app section.card").forEach(function(sec){
+    var h2=sec.querySelector(":scope > h2");if(!h2)return;
+    var key=h2.textContent.trim();
+    h2.classList.add("set-head");
+    var arrow=document.createElement("span");arrow.className="set-arrow";
+    arrow.textContent=openSettings[key]?"▾":"▸";h2.appendChild(arrow);
+    Array.prototype.forEach.call(sec.children,function(ch){
+      if(ch!==h2)ch.style.display=openSettings[key]?"":"none";});
+    sec.style.padding=openSettings[key]?"18px":"14px 18px";
+    h2.onclick=function(){
+      openSettings[key]=!openSettings[key];
+      arrow.textContent=openSettings[key]?"▾":"▸";
+      Array.prototype.forEach.call(sec.children,function(ch){
+        if(ch!==h2)ch.style.display=openSettings[key]?"":"none";});
+      sec.style.padding=openSettings[key]?"18px":"14px 18px";
+    };
+  });
 }
 /* ---------- 事件 ---------- */
 document.addEventListener("click",function(e){
