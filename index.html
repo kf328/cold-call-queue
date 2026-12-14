@@ -91,7 +91,7 @@ input[type=datetime-local]{height:52px}
 .outcomes button.oc1{background:#00FF00}
 .outcomes button.oc2{background:#FFFF00}
 .outcomes button.oc3{background:#FF9900}
-.outcomes button.oc4{background:#6D9EEB}
+.outcomes button.oc4{background:#4A86E8}
 .outcomes button.oc5{background:#9900FF}
 .outcomes button.oc6{background:#FF0000}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid rgba(19,33,27,.18)}
@@ -260,15 +260,15 @@ var DEF_OUTCOMES=[
   {id:"win",name:"上客",color:"#00FF00"},
   {id:"noanswer",name:"未能接通",color:"#FFFF00"},
   {id:"notinterested",name:"沒興趣",color:"#FF9900"},
-  {id:"followup",name:"再跟進",color:"#6D9EEB"},
+  {id:"followup",name:"再跟進",color:"#4A86E8"},
   {id:"wrongdata",name:"資料錯",color:"#9900FF"},
   {id:"badclient",name:"西客",color:"#FF0000"}];
 /* 舊預設色：用緊舊預設（未自己改過）嘅自動轉新預設，自己改過嘅唔覆蓋 */
-var OLD_DEF_COLORS={win:["#CFE2F3","#6D9EEB","#93C47D"],noanswer:["#FFE699","#FFD966"],notinterested:["#F9CB9C","#F6B26B"],
-  followup:["#6D9EEB","#6FA8DC"],wrongdata:["#D9D2E9","#B4A7D6"],badclient:["#F4CCCC","#E06666"]};
+var OLD_DEF_COLORS={win:["#CFE2F3","#4A86E8","#93C47D"],noanswer:["#FFE699","#FFD966"],notinterested:["#F9CB9C","#F6B26B"],
+  followup:["#4A86E8","#6FA8DC"],wrongdata:["#D9D2E9","#B4A7D6"],badclient:["#F4CCCC","#E06666"]};
 var LEGACY_OUTCOMES=["有興趣","要跟進","冇人聽","拒絕","錯號碼","已成交"];
 var LEGACY_MAP={"有興趣":"win","已成交":"win","要跟進":"followup","冇人聽":"noanswer","拒絕":"notinterested","錯號碼":"wrongdata"};
-var OC_PALETTE=["#00FF00","#FFFF00","#FF9900","#0000FF","#9900FF","#FF0000","#6D9EEB","#E691B8"];
+var OC_PALETTE=["#00FF00","#FFFF00","#FF9900","#0000FF","#9900FF","#FF0000","#4A86E8","#E691B8"];
 function defOutcomes(){return DEF_OUTCOMES.map(function(d){return{id:d.id,name:d.name,color:d.color}})}
 function outcomeDefs(){
   var o=store.settings.outcomes;
@@ -343,7 +343,7 @@ if(store.settings.pauseSec==null)store.settings.pauseSec=3;
 if(store.settings.autoNext==null)store.settings.autoNext=true;
 if(store.settings.callLink==null)store.settings.callLink="";
 if(store.settings.cc==="+66")store.settings.cc="+852";
-var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#6D9EEB","#0000ff":"#6D9EEB","#9fc5e8":"#6D9EEB","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
+var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#4A86E8","#0000ff":"#4A86E8","#9fc5e8":"#4A86E8","#6d9eeb":"#4A86E8","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
 if(store.settings.outcomes)store.settings.outcomes.forEach(function(o){var k=String(o.color||"").toLowerCase();if(RAW_OC[k])o.color=RAW_OC[k]});
 store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true;
 store.paused=false;store.ended=false;store.ringing=null; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
@@ -1797,7 +1797,7 @@ function settingsHtml(){
         +'</div></div>';
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
-    +'<p class="hint">預設：1 上客綠 #00FF00、2 未能接通黃 #FFFF00、3 沒興趣橙 #FF9900、4 再跟進淺藍 #6D9EEB、5 資料錯紫 #9900FF、6 西客紅 #FF0000。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
+    +'<p class="hint">預設：1 上客綠 #00FF00、2 未能接通黃 #FFFF00、3 沒興趣橙 #FF9900、4 再跟進淺藍 #4A86E8、5 資料錯紫 #9900FF、6 西客紅 #FF0000。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
