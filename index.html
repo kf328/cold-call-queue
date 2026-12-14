@@ -826,7 +826,8 @@ function gLogin(){
         error_callback:function(e){
           if(g.email&&!client._retried){client._retried=true;client.requestAccessToken({prompt:"consent"});return}
           rej(new Error("Google 登入取消或失敗"))}});
-      client.requestAccessToken(g.email?{prompt:"",hint:g.email}:{prompt:"consent"});
+      var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+      client.requestAccessToken(g.email&&!standalone?{prompt:"",hint:g.email}:{prompt:"consent"});
     });
   });
 }
