@@ -1510,7 +1510,7 @@ function winHoldHtml(){
   var wa="https://wa.me/"+digits(dialNumber(l.phone))+"?text="+encodeURIComponent(msg);
   var winsToday=todayDone().filter(function(x){return x.outcome==="win"}).length;
   var nxt=current();
-  return'<section class="card win-card"><h2>'+(paused?"⏸ 已暫停":"🎉 "+esc(outcomeName("win"))+"！")+'</h2>'
+  return'<section class="card win-card"><h2>'+("🎉 "+esc(outcomeName("win"))+"！")+'</h2>'
     +'<p class="mini" style="font-weight:800;font-size:15px">'
     +(paused?"同上司溝通緊，唔會自動撥號。傾完㩒 Resume 先入停頓倒數打下一個。"
             :"已記錄"+(l.spreadsheetId&&!store.demo?"，寫返 Sheets 綠色 highlight":"")+"。唔會即刻打下一個，你揀：")+'</p>'
@@ -1524,8 +1524,7 @@ function winHoldHtml(){
     +'<div class="win-actions">'
     +(paused
       ?'<button class="btn pri" data-act="win-continue">▶ Resume 繼續打</button>'
-      :'<button class="btn blue" data-act="win-pause">⏸ 暫停，同上司溝通</button>'
-       +'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>')
+      :'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>')
     +'</div>'
     +'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="go-follow">去跟進客戶</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")+'</div>'
@@ -1570,17 +1569,7 @@ function dialHtml(){
       +'<p class="hint" style="margin-top:14px">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。</p></section>'
       +privacyCard();
   }
-  if(store.breakUntil||store.breakDone){ensureBreakTimer();return bannersHtml()+breakHtml()}
   if(winHoldLead())return bannersHtml()+winHoldHtml();
-  if(store.ended){
-    return h+'<section class="card hero"><h2>今輪撥號已結束。</h2>'
-      +'<p>已打 '+done+' 個，仲有 '+pending().length+' 個未打。名單同結果全部保留，可以去跟進客戶，或者開始新一輪繼續打。</p>'
-      +'<div class="row"><button class="btn pri" data-act="new-round">開始新一輪</button>'
-      +'<button class="btn blue" data-act="go-follow">去跟進客戶</button></div>'
-      +'<button class="btn ghost block" data-act="go-order" style="margin-top:10px">去名單次序揀客</button>'
-      +'</section>'+privacyCard();
-  }
-  if(countdown)return h+countdownHtml();
   if(!lead){
     var td=todayDone();
     return h+'<section class="card hero"><h2>打完啦，辛苦晒。</h2>'
@@ -1592,16 +1581,8 @@ function dialHtml(){
       +'</section>'+privacyCard();
   }
   var pct=total?Math.round(done/total*100):0;
-  if(store.paused){
-    h+='<section class="card paused-card"><h2>⏸ 已暫停</h2>'
-      +'<p class="mini">已打 '+done+' 個 · 剩 '+pending().length+' 個未打 · 今日打咗 '+todayDone().length+' 個。暫停期間唔會自動撥號，你可以自己㩒「打出去」，或者去名單次序揀客。</p>'
-      +'<div class="row"><button class="btn pri" data-act="resume-session">▶ 繼續打</button>'
-      +'<button class="btn" data-act="go-order">名單次序揀客</button></div>'
-      +autoStatusHtml()
-      +'<div style="margin-top:10px">'+endCallBtnHtml().replace('class="btn bad"','class="btn bad block"')+'</div></section>';
-  }
   h+='<section class="card" style="padding:12px 14px"><div class="prow"><span>進度 '+done+' / '+total+' · 剩 '+pending().length+'</span>'
-    +(breakDistanceText()?'<span>☕ '+esc(breakDistanceText())+'</span>':"")+'</div>'
+    +'</div>'
     +'<div class="progress" style="height:6px;margin:6px 0"><i style="width:'+pct+'%"></i></div>'
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
     +'<div><span class="compact-name">'+esc(lead.name||"（冇稱呼）")+'</span> '
@@ -1611,7 +1592,7 @@ function dialHtml(){
       +(lead.callback?'回電 '+esc(lead.callback.slice(0,16).replace("T"," "))+' ':'')
       +(lead.note?'備註：'+esc(lead.note):"")+'</p>':"")
   if(store.demo){
-    h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒「有人聽」揀結果":"模擬打出去（Demo）")+'</button>';
+    h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒下面結果":"模擬打出去（Demo）")+'</button>';
   }else{
     h+='<a class="call-btn" data-act="call-out" href="'+esc(callUrl(lead.phone))+'">'+ICONS.dial+'打出去</a>';
   }
@@ -1706,12 +1687,6 @@ function orderHtml(){
 }
 function followPageHtml(){
   var h=bannersHtml();
-  if(store.ended){
-    h+='<section class="card paused-card"><h2>今輪撥號已結束</h2>'
-      +'<p class="mini">下面係要跟進嘅客戶。跟進完可以開始新一輪，名單同結果全部保留。</p>'
-      +'<div class="row"><button class="btn pri" data-act="new-round">開始新一輪</button>'
-      +'<button class="btn" data-act="go-report">睇每日報告</button></div></section>';
-  }
   var list=store.leads.filter(function(l){return l.outcome==="win"||l.outcome==="followup"});
   list.sort(function(a,b){
     if(!!a.followed!==!!b.followed)return a.followed?1:-1;
@@ -1753,7 +1728,7 @@ function followPageHtml(){
   return h;
 }
 function privacyCard(){
-  return'<section class="card"><h2>私隱</h2><p class="privacy">名單、結果、開場白同設定全部只存喺你部機嘅瀏覽器（localStorage），唔會上傳去任何伺服器。'
+  return'<section class="card"><h2>私隱</h2><p class="privacy">名單、結果同設定全部只存喺你部機嘅瀏覽器（localStorage），唔會上傳去任何伺服器。'
     +'Google 登入係你部機瀏覽器直接連 Google，只會存取你親手喺 Picker 揀嗰份 Sheets（drive.file 權限）。每個人用自己帳戶、自己名單，互不相干。清除瀏覽器資料就會清走本機記錄。</p></section>';
 }
 function currentMappingSummaryHtml(){
