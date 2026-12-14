@@ -697,10 +697,10 @@ function addLeads(list,append){
 function startDemo(){
   if(!store.demo)store.backup=store.leads;
   store.demo=true;
-  var demo=[["陳先生","081-234-5678"],["李小姐","082-345-6789"],["王先生","083-456-7890"],
-    ["張小姐","084-567-8901"],["劉先生","085-678-9012"],["黃小姐","086-789-0123"],
-    ["周先生","087-890-1234"],["吳小姐","088-901-2345"],["鄭先生","089-012-3456"],
-    ["林小姐","090-123-4567"]];
+  var demo=[["陳先生","9123 4567"],["李小姐","6234 5678"],["王先生","9345 6789"],
+    ["張小姐","6456 7890"],["劉先生","9567 8901"],["黃小姐","6678 9012"],
+    ["周先生","9789 0123"],["吳小姐","6890 1234"],["鄭先生","9901 2345"],
+    ["林小姐","6012 3456"]];
   store.leads=demo.map(function(d,i){return{id:uid(),name:d[0],phone:d[1],note:"",outcome:"",callback:"",
     lastCall:"",calledAt:"",position:i+1,rowIndex:0,spreadsheetId:"",sheetTitle:"",pendingSync:false}});
   followUp=null;retryLead=null;lastDone=null;simCalling=false;autoDial=null;cancelCountdown();clearRing();store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;view="dial";
