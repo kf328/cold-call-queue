@@ -698,14 +698,16 @@ function startDemo(){
   if(!store.demo)store.backup=store.leads;
   store.demo=true;
   var demo=[["陳先生","081-234-5678"],["李小姐","082-345-6789"],["王先生","083-456-7890"],
-    ["張小姐","084-567-8901"],["劉先生","085-678-9012"]];
+    ["張小姐","084-567-8901"],["劉先生","085-678-9012"],["黃小姐","086-789-0123"],
+    ["周先生","087-890-1234"],["吳小姐","088-901-2345"],["鄭先生","089-012-3456"],
+    ["林小姐","090-123-4567"]];
   store.leads=demo.map(function(d,i){return{id:uid(),name:d[0],phone:d[1],note:"",outcome:"",callback:"",
     lastCall:"",calledAt:"",position:i+1,rowIndex:0,spreadsheetId:"",sheetTitle:"",pendingSync:false}});
   followUp=null;retryLead=null;lastDone=null;simCalling=false;autoDial=null;cancelCountdown();clearRing();store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;view="dial";
   store.settings.autoNext=true; /* Demo 一定示範到自動撥打，唔受之前熄咗影響 */
   if(store.settings.ring)store.settings.ring.enabled=true;
   save();render();
-  toast("Demo 模式：5 個假客，自動撥打已開，唔會真打");
+  toast("Demo 模式：10 個假客，自動撥打已開，唔會真打");
 }
 function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=false;simCalling=false;autoDial=null;followUp=null;retryLead=null;cancelCountdown();clearRing();store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("已退出 Demo")}
 /* ---------- 記錄結果 ---------- */
@@ -1463,7 +1465,7 @@ function dialHtml(){
     return h+'<section class="card hero"><h2>貼上名單，<br>一㩒打一個。</h2>'
       +'<p>用自己 Google 帳戶登入，揀自己份 Sheets 名單，排好隊逐個打；結果寫返 Sheets 兼成行 highlight。冇 Sheets 都可以貼上 Excel 內容或者匯入 CSV。</p>'
       +'<div class="row"><button class="btn pri" data-act="go-import">匯入名單</button>'
-      +'<button class="btn acc" data-act="start-demo">試 Demo（5 個假客）</button></div>'
+      +'<button class="btn acc" data-act="start-demo" style="line-height:1.35">試 Demo<br>（10 個假客）</button></div>'
       +'</section>'
       ;
   }
@@ -1516,7 +1518,7 @@ function orderHtml(){
     return h+'<section class="card hero"><h2>未有名單。</h2>'
       +'<p>匯入名單之後，呢度可以拖曳排打嘅次序，或者揀任何一個客即刻打。</p>'
       +'<div class="row"><button class="btn pri" data-act="go-import">匯入名單</button>'
-      +'<button class="btn acc" data-act="start-demo">試 Demo（5 個假客）</button></div></section>';
+      +'<button class="btn acc" data-act="start-demo" style="line-height:1.35">試 Demo<br>（10 個假客）</button></div></section>';
   }
   var pend=pending();
   var q=orderSearchDraft.trim().toLowerCase();
