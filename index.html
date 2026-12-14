@@ -1052,7 +1052,7 @@ function resyncLead(lead){
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  lead.outcome="";cancelCountdown();clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  lead.outcome="";lead.callback="";cancelCountdown(); /* 放隊頭再打：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
@@ -1708,8 +1708,6 @@ function followPageHtml(){
         +(l.rowIndex?' · 第 '+l.rowIndex+' 行':"")+'</div>':"")
       +(l.note?'<div style="font-size:14.5px;margin-top:4px">備註：'+esc(l.note)+'</div>':"")
       +'<div class="follow-actions">'
-      +'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>'
-      +'<button class="btn blue" data-act="line-copy" data-id="'+l.id+'">LINE</button>'
       +(store.demo
         ?'<button class="btn" data-act="follow-call" data-id="'+l.id+'">打返俾佢</button>'
         :'<a class="btn" href="'+esc(callUrl(l.phone))+'">打返俾佢</a>')
