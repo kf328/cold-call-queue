@@ -719,14 +719,12 @@ function maybeAutoDial(){
 }
 function afterRecord(lead){
   lastDone=lead.id;noteDraft="";simCalling=false;autoDial=null;
-  var br=null; /* Break 功能已移除 */
-  if(!br&&lead.outcome==="win"&&store.settings.winPause!==false)
+  if(lead.outcome==="win"&&store.settings.winPause!==false)
     store.winHold={leadId:lead.id,paused:false};
   save();render();
   if(lead.spreadsheetId&&!store.demo)syncLead(lead).then(function(ok){
     if(ok)render();else{render();toast("寫返 Sheets 失敗，已保留待同步")}
   });
-  if(br){startBreak(br);return}
   if(store.winHold)return; /* 停低等用戶揀暫停同上司溝通／繼續打，唔自動撥 */
   if(maybeAutoDial())return;
   /* 冇自動打要講明原因，唔好靜靜雞停喺度令人以為功能冇咗 */
@@ -734,24 +732,10 @@ function afterRecord(lead){
   else if(current()&&!store.settings.autoNext)toast("已記錄。自動撥打而家係關，㩒畫面「開啟自動撥打」先會自動打下一個");
 }
 function cancelCountdown(){if(countdown){clearInterval(countdown.timer);countdown=null}}
-function breakCfg(){return store.settings.break}
 function countCall(outcome,leadId){
   store.counters.calls++;
   if(outcome==="win")store.counters.wins++;
   lastCountedId=leadId;
-}
-function breakTriggered(){
-  var b=breakCfg();if(!b.enabled)return"";
-  if(b.winEnabled&&store.counters.wins>=Math.max(1,+b.winEvery||10))return"win";
-  if(b.callEnabled&&store.counters.calls>=Math.max(1,+b.callEvery||100))return"call";
-  return"";
-}
-function breakDistanceText(){
-  var b=breakCfg();if(!b.enabled)return"";
-  var parts=[];
-  if(b.callEnabled)parts.push("再打 "+Math.max(0,(+b.callEvery||100)-store.counters.calls)+" 個");
-  if(b.winEnabled)parts.push("再上 "+Math.max(0,(+b.winEvery||10)-store.counters.wins)+" 個客");
-  return parts.length?("距離 break："+parts.join("／")+" 就休息 "+(+b.minutes||5)+" 分鐘"):"";
 }
 function fmtClock(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+pad2(s%60)}
 function unlockAudio(){
@@ -759,90 +743,6 @@ function unlockAudio(){
     if(!window._ac)window._ac=new AC();
     if(window._ac.state==="suspended")window._ac.resume();
   }catch(e){}
-}
-function notifyBreakDone(){
-  try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}
-  try{unlockAudio();var ctx=window._ac;
-    if(ctx)[0,0.35,0.7].forEach(function(off){
-      var o=ctx.createOscillator(),g=ctx.createGain();
-      o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
-      var t=ctx.currentTime+off;
-      g.gain.setValueAtTime(0.001,t);
-      g.gain.exponentialRampToValueAtTime(0.25,t+0.03);
-      g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
-      o.start(t);o.stop(t+0.3);
-    });
-  }catch(e){}
-  toast("Break 完啦，㩒「繼續打」恢復");
-}
-function ensureBreakTimer(){
-  if(breakTimer||!store.breakUntil)return;
-  breakTimer=setInterval(function(){
-    var remain=store.breakUntil-Date.now();
-    if(remain<=0){
-      clearInterval(breakTimer);breakTimer=null;
-      store.breakUntil=0;store.breakDone=true;save();
-      notifyBreakDone();render();return;
-    }
-    var el=document.getElementById("break-clock");
-    if(el)el.textContent=fmtClock(remain);
-    var bar=document.getElementById("break-bar");
-    if(bar&&store.breakTotalMs)bar.style.width=Math.max(0,Math.min(100,remain/store.breakTotalMs*100))+"%";
-  },250);
-}
-function startBreak(reason){
-  cancelCountdown();clearRing();autoDial=null;
-  store.breakStats={calls:store.counters.calls,wins:store.counters.wins};
-  store.breakReason=reason;
-  store.counters={calls:0,wins:0};lastCountedId="";
-  var mins=Math.max(1,+breakCfg().minutes||5);
-  store.breakTotalMs=mins*60000;
-  store.breakUntil=Date.now()+store.breakTotalMs;
-  store.breakDone=false;simCalling=false;
-  unlockAudio();save();view="dial";render();ensureBreakTimer();
-  window.scrollTo(0,0);
-  toast("夠數啦，休息 "+mins+" 分鐘");
-}
-function endBreak(){
-  if(breakTimer){clearInterval(breakTimer);breakTimer=null}
-  store.breakUntil=0;store.breakDone=false;store.paused=false;store.ended=false;
-  save();view="dial";window.scrollTo(0,0);
-  if(maybeAutoDial())toast("休息完，停頓倒數後自動打下一個");
-  else{render();toast(store.settings.autoNext?"休息完，繼續打":"休息完。自動撥打係關，㩒畫面可以開啟")}
-}
-function addBreak(){
-  store.breakUntil=Math.max(Date.now(),store.breakUntil)+5*60000;
-  store.breakTotalMs=(store.breakTotalMs||0)+5*60000;
-  store.breakDone=false;save();render();ensureBreakTimer();
-  toast("加咗 5 分鐘 break");
-}
-function breakHtml(){
-  var st=store.breakStats||{calls:0,wins:0};
-  var stats='<div class="stats" style="grid-template-columns:1fr 1fr">'
-    +'<div class="stat"><b>'+st.calls+'</b><span>今輪打咗</span></div>'
-    +'<div class="stat"><b>'+st.wins+'</b><span>上咗客</span></div></div>';
-  if(store.breakDone){
-    return'<section class="card break-card"><h2 style="font-size:24px">☕ Break 完啦</h2>'
-      +stats
-      +'<p class="mini">唔會自動撥號，準備好先㩒繼續。</p>'
-      +'<button class="btn pri block" data-act="end-break" style="font-size:19px;padding:17px">▶ 繼續打</button>'
-      +'<div class="row" style="margin-top:10px"><button class="btn" data-act="add-break">再休息 5 分鐘</button>'
-      +'<button class="btn blue" data-act="go-follow">去跟進客戶</button></div></section>';
-  }
-  var remain=Math.max(0,store.breakUntil-Date.now());
-  var pct=store.breakTotalMs?Math.max(0,Math.min(100,remain/store.breakTotalMs*100)):100;
-  var reason=store.breakReason==="win"
-    ?"上咗 "+st.wins+" 個客，夠數休息一下"
-    :"打咗 "+st.calls+" 個 call，夠數休息一下";
-  return'<section class="card break-card"><h2 style="font-size:24px">☕ Break 時間</h2>'
-    +'<p class="mini" style="font-weight:800">'+esc(reason)+'</p>'
-    +'<div class="break-clock" id="break-clock">'+fmtClock(remain)+'</div>'
-    +'<div class="progress"><i id="break-bar" style="width:'+pct+'%"></i></div>'
-    +stats
-    +'<div class="row"><button class="btn pri" data-act="end-break">提早完 break 繼續打</button>'
-    +'<button class="btn" data-act="add-break">加 5 分鐘</button></div>'
-    +'<button class="btn blue block" data-act="go-follow" style="margin-top:10px">Break 期間去跟進客戶</button>'
-    +'<p class="hint">Break 完會震動／響提示，㩒「繼續打」先恢復撥號，唔會自動撥出。計數器已歸零，下一輪重新計。</p></section>';
 }
 function ringCfg(){return store.settings.ring}
 function ringLead(){
@@ -1871,7 +1771,7 @@ function ccSelectHtml(cc){
 }
 function settingsHtml(){
   var s=store.settings,g=store.google,ps=(s.pauseSec==null?3:+s.pauseSec);
-  var b=breakCfg(),defs=outcomeDefs();
+  var defs=outcomeDefs();
   var pauseOpts="";
   for(var pi=0;pi<=10;pi++)pauseOpts+='<option value="'+pi+'"'+(ps===pi?" selected":"")+'>'+pi+' 秒'+(pi===0?"（即刻打下一個）":pi===3?"（預設）":"")+'</option>';
   var h=bannersHtml()
