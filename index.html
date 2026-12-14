@@ -302,6 +302,7 @@ var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
 var importDone=null; /* 匯入完成確認畫面，㩒確認先入打電話版面 */
+var importStartRow=0; /* 手動匯入由第幾行開始，0=自動 */
 var idc=0;
 function uid(){idc++;return Date.now().toString(36)+"-"+idc+"-"+Math.random().toString(36).slice(2,7)}
 function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:false,ended:false,
@@ -311,7 +312,7 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:f
     break:{enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5},
     ring:{enabled:true,seconds:15}},
   google:{clientId:"808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com",apiKey:"AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE",appId:"808867226350",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
-    mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,mappings:{},sheetIds:{}}}}
+    mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
 if(!store.google.clientId)store.google.clientId="808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com";
 if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE";
@@ -319,6 +320,7 @@ if(!store.google.appId)store.google.appId="808867226350";
 if(!store.google.sheetIds)store.google.sheetIds={};
 if(!store.google.mappings)store.google.mappings={};
 if(store.google.headerRow==null)store.google.headerRow=1;
+if(store.google.startRow==null)store.google.startRow=0;
 if(!store.google.mapping)store.google.mapping={name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1};
 if(store.google.spreadsheetId&&store.google.sheetTitle&&store.google.mapping.phone>=0&&
    !store.google.mappings[store.google.spreadsheetId+"|"+store.google.sheetTitle])
@@ -567,6 +569,13 @@ function headerRowSelectHtml(id,headerRow){
     h+='<option value="'+i+'"'+(headerRow===i?" selected":"")+'>第 '+i+' 行係標題（資料由第 '+(i+1)+' 行開始）</option>';
   return h+'</select>';
 }
+function effStartRow(headerRow,startRow){var d=headerRow>0?headerRow+1:1;return startRow&&startRow>d?startRow:d}
+function startRowHtml(id,headerRow,startRow,total){
+  var eff=effStartRow(headerRow,startRow);
+  return'<label class="f" for="'+id+'">由第幾行開始匯入（之前嘅跳過唔打）</label>'
+    +'<input type="number" id="'+id+'" inputmode="numeric" min="1" max="'+Math.max(total,1)+'" value="'+eff+'">'
+    +'<p class="hint">共 '+total+' 行。而家由第 '+eff+' 行開始，之前 '+(eff-1)+' 行唔入隊（例如之前已經打咗嗰啲）。改完數字㩒出面一下就生效。</p>';
+}
 function mapSelectHtml(field,label,mapping,rows,headerRow,attr){
   var width=rowsWidth(rows,mapping),headers=headerCells(rows,headerRow,width);
   var required=(field==="name"||field==="phone");
@@ -615,8 +624,8 @@ function previewTableHtml(rows,headerRow,mapping){
 function parseRawRows(text){
   return String(text||"").split(/\r?\n/).filter(function(l){return l.trim()}).map(splitCsvLine);
 }
-function listFromRows(rows,mapping,headerRow,extra){
-  var start=headerRow>0?headerRow:0,out=[],skippedDone=0;
+function listFromRows(rows,mapping,headerRow,extra,startRow){
+  var start=Math.max(headerRow>0?headerRow:0,(startRow||0)-1),out=[],skippedDone=0;
   var knownResults=outcomeDefs().map(function(o){return o.name})
     .concat(DEF_OUTCOMES.map(function(o){return o.name}),LEGACY_OUTCOMES);
   for(var r=start;r<rows.length;r++){
@@ -644,7 +653,7 @@ function setupImportPreview(text,source){
   var rows=parseRawRows(text);
   if(!rows.length){toast("未有內容，請先貼上名單或者揀 CSV 檔");return}
   importRows=rows;importSource=source||"";
-  importHeaderRow=guessHeaderRow(rows);
+  importHeaderRow=guessHeaderRow(rows);importStartRow=0;
   importMapping=detectMapping(rows,importHeaderRow);
   view="import";render();
   var ip=document.getElementById("import-picker");
@@ -1100,8 +1109,9 @@ function savedMapping(sid,title){
 function saveSheetMapping(sid,title,mapping,headerRow,manual){
   if(!sid||!title)return;
   if(!store.google.mappings)store.google.mappings={};
+  var sr=(store.google.spreadsheetId===sid&&store.google.sheetTitle===title)?(store.google.startRow||0):((store.google.mappings[mapKey(sid,title)]||{}).startRow||0);
   store.google.mappings[mapKey(sid,title)]=
-    {mapping:Object.assign({},mapping),headerRow:headerRow,manual:!!manual};
+    {mapping:Object.assign({},mapping),headerRow:headerRow,startRow:sr,manual:!!manual};
   if(store.google.spreadsheetId===sid&&store.google.sheetTitle===title){
     store.google.mapping=Object.assign({},mapping);
     store.google.headerRow=headerRow;
@@ -1163,8 +1173,9 @@ function fetchRows(){
     if(saved){ /* 呢份表之前揀過欄位，自動套用返，唔好俾自動偵測覆蓋 */
       g.mapping=Object.assign(emptyMapping(),saved.mapping);
       g.headerRow=saved.headerRow==null?1:saved.headerRow;
+      g.startRow=saved.startRow||0;
     }else{
-      g.headerRow=1;
+      g.headerRow=1;g.startRow=0;
       g.mapping=detectMapping(gRows,g.headerRow);
       saveSheetMapping(g.spreadsheetId,g.sheetTitle,g.mapping,g.headerRow,false);
     }
@@ -1189,10 +1200,10 @@ function pullFromSheet(append){
   var built=listFromRows(gRows,m,g.headerRow,{
     spreadsheetId:g.spreadsheetId,sheetTitle:g.sheetTitle,
     mapping:Object.assign({},m),headerRow:g.headerRow,
-    sheetWidth:rowsWidth(gRows,m)});
+    sheetWidth:rowsWidth(gRows,m)},g.startRow);
   store.demo=false;
   var res=addLeads(built.list,append);
-  importDone={added:res.added,detail:[built.skippedDone?"跳過已有結果 "+built.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+  importDone={added:res.added,detail:[effStartRow(g.headerRow,g.startRow)>1?"由第 "+effStartRow(g.headerRow,g.startRow)+" 行開始":"",built.skippedDone?"跳過已有結果 "+built.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
   view="import";render();window.scrollTo(0,0);
 }
 /* 每個客記住自己份表嘅欄位對應，寫返嗰陣唔會俾其他份表嘅設定影響 */
@@ -1661,6 +1672,7 @@ function googleCardHtml(){
       h+='<div id="column-picker"><h3>預覽：睇清楚邊欄係咩</h3>'
         +previewTableHtml(gRows,g.headerRow,g.mapping)
         +headerRowSelectHtml("sheet-header-row",g.headerRow)
+        +startRowHtml("sheet-start-row",g.headerRow,g.startRow,gRows.length)
         +'<h3>手動揀邊欄係咩</h3>'
         +'<p class="mini">每份 Sheets 格式唔同都得：例如呢份 A 欄係名、B 欄係電話；另一份 C 欄係名、D 欄係電話，逐份揀、逐份記住。自動偵測只係預設，你改咗就以手動為準。</p>'
         +mapGridHtml(g.mapping,gRows,g.headerRow,"data-map")
@@ -1702,6 +1714,7 @@ function importHtml(){
     h+='<div id="import-picker"><h3>預覽'+(importSource?"（"+esc(importSource)+"）":"")+'：睇清楚邊欄係咩</h3>'
       +previewTableHtml(importRows,importHeaderRow,importMapping)
       +headerRowSelectHtml("import-header-row",importHeaderRow)
+      +startRowHtml("import-start-row",importHeaderRow,importStartRow,importRows.length)
       +'<h3>手動揀邊欄係咩</h3>'
       +mapGridHtml(importMapping,importRows,importHeaderRow,"data-imap")
       +issuesHtml(iiss)
@@ -2044,12 +2057,12 @@ document.addEventListener("click",function(e){
     if(!importRows.length||!importMapping){setupImportPreview(importDraft,"貼上內容");return}
     var iiss2=mappingIssues(importMapping,importRows,importHeaderRow);
     if(iiss2.errors.length){toast(iiss2.errors[0]);render();return}
-    var built2=listFromRows(importRows,importMapping,importHeaderRow);
+    var built2=listFromRows(importRows,importMapping,importHeaderRow,null,importStartRow);
     if(!built2.list.length){toast("用而家揀嘅電話欄搵唔到有效電話號碼，請檢查邊欄係電話");return}
     store.demo=false;
     var res=addLeads(built2.list,act==="import-append");
     importRows=[];importMapping=null;importSource="";
-    importDone={added:res.added,detail:[built2.skippedDone?"跳過已有結果 "+built2.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+    importDone={added:res.added,detail:[effStartRow(importHeaderRow,importStartRow)>1?"由第 "+effStartRow(importHeaderRow,importStartRow)+" 行開始":"",built2.skippedDone?"跳過已有結果 "+built2.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
     view="import";render();window.scrollTo(0,0);
   }
   else if(act==="del-lead"){
@@ -2172,6 +2185,18 @@ document.addEventListener("change",function(e){
   else if(id==="import-header-row"){
     importHeaderRow=Math.max(0,Math.min(10,+e.target.value||0));
     render();
+  }
+  else if(id==="sheet-start-row"){
+    store.google.startRow=Math.max(0,Math.min(gRows.length,+e.target.value||0));
+    saveSheetMapping(store.google.spreadsheetId,store.google.sheetTitle,
+      store.google.mapping,store.google.headerRow,currentManual());
+    render();
+    toast("由第 "+effStartRow(store.google.headerRow,store.google.startRow)+" 行開始匯入，之前嘅跳過");
+  }
+  else if(id==="import-start-row"){
+    importStartRow=Math.max(0,Math.min(importRows.length,+e.target.value||0));
+    render();
+    toast("由第 "+effStartRow(importHeaderRow,importStartRow)+" 行開始匯入，之前嘅跳過");
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-map")){
     store.google.mapping[e.target.getAttribute("data-map")]=+e.target.value;
