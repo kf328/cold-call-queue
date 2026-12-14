@@ -718,7 +718,7 @@ function maybeAutoDial(){
   setTimeout(function(){
     if(!store.paused&&!store.ended&&!store.breakUntil&&!store.breakDone&&view==="dial"&&current()&&current().id===nxt.id)
       dialNow(nxt,true);
-  },350);
+  },0);
   return true;
 }
 function afterRecord(lead){
@@ -955,7 +955,7 @@ function resyncLead(lead){
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  lead.outcome="";lead.callback="";cancelCountdown(); /* 放隊頭再打：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  lead.outcome="";lead.callback="";cancelCountdown(); /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */clearRing();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
@@ -1570,9 +1570,9 @@ function orderHtml(){
         return'<option value="'+o.id+'">全剔：'+esc(o.name)+'</option>'}).join("")
       +'</select>'
       +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
-      +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>放入隊頭再打（'+selN+'）</button></div>'
+      +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>排隊頭（'+selN+'）</button></div>'
       +'<input type="search" id="done-search" placeholder="搜尋已打完稱呼或電話…" value="'+esc(doneSearchDraft)+'" aria-label="搜尋已打完客戶" style="margin-bottom:10px">'
-      +'<p class="mini">除咗上客，其餘可以剔選一次過放入隊頭再打，或者逐個㩒「隊頭再打」。打完㩒新結果會 update 返同一行 Sheets。</p>'
+      +'<p class="mini">除咗上客，其餘可以剔選一次過排隊頭，或者逐個㩒「排隊頭」。打完㩒新結果會 update 返同一行 Sheets。</p>'
       +(doneList.length===0?'<p class="hint">搵唔到已打完客戶。</p>':"")
       +doneList.map(function(l){
         var oc=outcomeColor(l.outcome),win=l.outcome==="win";
@@ -1581,20 +1581,20 @@ function orderHtml(){
                :'<input type="checkbox" data-act="done-check" data-id="'+l.id+'" '+(selectedDone[l.id]?"checked":"")
                  +' aria-label="剔選再打" style="width:22px;height:22px;flex:none;accent-color:var(--pri)">')
           +'<div style="flex:1;min-width:0">'
-          +'<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="nm">'+esc(l.name||"（冇稱呼）")+'</span> '
-          +'<span class="ph">'+esc(l.phone)+'</span></div>'
+          +'<div><span class="nm">'+esc(l.name||"（冇稱呼）")+'</span></div>'
           +'<div style="color:var(--dim);font-size:11.5px;line-height:1.3">'
-          +(l.lastCall?esc(l.lastCall):"")
-          +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")+'</div></div>'
+          +esc(l.phone)
+          +(l.lastCall?' · '+esc(String(l.lastCall).slice(5,16)):"")
+          +(l.callback?' · 回電 '+esc(l.callback.slice(5,16).replace("T"," ")):"")+'</div></div>'
           +statusSelectHtml(l)
-          +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:7px 8px">隊頭再打</button>')
+          +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:7px 8px">排隊頭</button>')
           +'</div>';
       }).join("")+'</section>';
   }
   return h;
 }
 function statusSelectHtml(l){
-  return'<select data-status-id="'+l.id+'" aria-label="改狀態" style="flex:none;width:auto;padding:8px 6px;font-weight:800;background:'
+  return'<select data-status-id="'+l.id+'" aria-label="改狀態" style="flex:none;width:auto;max-width:118px;padding:8px 4px;font-weight:800;background:'
     +esc(outcomeColor(l.outcome))+';color:'+textOn(outcomeColor(l.outcome))+'">'
     +outcomeDefs().map(function(o){
       var dot={win:"🟢",noanswer:"🟡",notinterested:"🟠",followup:"🔵",wrongdata:"🟣",badclient:"🔴"}[o.id]||"⚪";
@@ -1647,7 +1647,7 @@ function followPageHtml(){
       +(store.demo
         ?'<button class="btn pri" data-act="follow-call" data-id="'+l.id+'">打返</button>'
         :'<a class="btn pri" href="'+esc(callUrl(l.phone))+'">打返</a>')
-      +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">隊頭再打</button>':"")
+      +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">排隊頭</button>':"")
       +'</div></div>';
   }).join("")+'</section>';
   return h;
@@ -2021,7 +2021,7 @@ document.addEventListener("click",function(e){
     sel.forEach(function(l,i){l.position=minPos-sel.length+i;l.outcome="";l.callback=""});
     selectedDone={};cancelCountdown();clearRing();autoDial=null;store.winHold=null;
     store.ended=false;store.paused=false;simCalling=false;save();
-    view="dial";render();toast("已放入隊頭再打："+sel.length+" 個");
+    view="dial";render();toast("已排隊頭："+sel.length+" 個");
   }
   else if(act==="dismiss-retry"){retryLead=null;render()}
   else if(act==="retry-tail"||act==="retry-cb"){
