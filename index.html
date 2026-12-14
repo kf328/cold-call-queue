@@ -1767,7 +1767,7 @@ function reportHtml(){
 }
 function confirmBtn(key,label,act){
   if(confirmKey===key)return'<button class="btn bad block" data-act="'+act+'" style="margin-top:10px">再㩒一次確認：'+label+'</button>';
-  return'<button class="btn ghost block" data-act="ask-confirm" data-k="'+key+'" style="margin-top:10px">'+label+'</button>';
+  return'<button class="btn '+(key==="clear-all"?"bad":"ghost")+' block" data-act="ask-confirm" data-k="'+key+'" style="margin-top:10px">'+label+'</button>';
 }
 var CC_LIST=[["+66","泰國"],["+852","香港"],["+853","澳門"],["+86","中國"],["+886","台灣"],["+60","馬來西亞"],["+65","新加坡"],["+84","越南"],["+63","菲律賓"],["+62","印尼"],["+855","柬埔寨"],["+856","老撾"],["+95","緬甸"],["+81","日本"],["+82","韓國"],["+91","印度"],["+61","澳洲"],["+44","英國"],["+1","美國／加拿大"]];
 function ccSelectHtml(cc){
@@ -1797,8 +1797,8 @@ function settingsHtml(){
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
     +'<p class="hint">預設：1 上客綠 #00C853、2 未能接通黃 #FFEA00、3 沒興趣橙 #FF6D00、4 再跟進較深淺藍 #2979FF、5 資料錯淺紫 #AA00FF、6 西客紅 #FF1744。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
-        +'<section class=\"card\"><h2>Set up 教學</h2>'
-    +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p></section>'
+    +'<section class="card"><h2>Set up 教學</h2>'
+    +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
