@@ -953,7 +953,7 @@ function startCountdown(lead,sec){
 function pauseSession(){cancelCountdown();clearRing();autoDial=null;answeredLeadId=null;store.paused=true;save();render();toast("已暫停，唔會自動撥號")}
 function resumeSession(){
   store.paused=false;save();view="dial";
-  if(maybeAutoDial())toast("已恢復，停頓倒數後自動打下一個");
+  if(maybeAutoDial())toast("已恢復");
   else{render();toast(store.settings.autoNext?"已恢復，㩒「打出去」繼續":"已恢復。自動撥打係關，㩒畫面可以開啟")}
 }
 function winHoldLead(){
@@ -969,7 +969,7 @@ function winPauseNow(){
 }
 function winContinue(){
   store.winHold=null;followUp=null;store.paused=false;save();view="dial";window.scrollTo(0,0);
-  if(maybeAutoDial())toast("繼續打：停頓倒數後自動打下一個");
+  if(maybeAutoDial())toast("繼續打下一個");
   else{render();toast(current()?(store.settings.autoNext?"繼續打":"自動撥打係關，㩒「打出去」打下一個"):"呢批名單打完啦")}
 }
 function endSession(){
@@ -980,7 +980,7 @@ function endSession(){
 function startNewRound(){
   cancelCountdown();autoDial=null;store.winHold=null;store.ended=false;store.paused=false;view="dial";save();
   window.scrollTo(0,0);
-  if(maybeAutoDial())toast("新一輪開始，停頓倒數後自動打下一個");
+  if(maybeAutoDial())toast("新一輪開始");
   else{render();toast(store.settings.autoNext?"新一輪開始":"新一輪開始。自動撥打係關，㩒畫面可以開啟")}
 }
 function pickLead(id){
@@ -1512,8 +1512,7 @@ function winHoldHtml(){
   var nxt=current();
   return'<section class="card win-card"><h2>'+("🎉 "+esc(outcomeName("win"))+"！")+'</h2>'
     +'<p class="mini" style="font-weight:800;font-size:15px">'
-    +(paused?"同上司溝通緊，唔會自動撥號。傾完㩒 Resume 先入停頓倒數打下一個。"
-            :"已記錄"+(l.spreadsheetId&&!store.demo?"，寫返 Sheets 綠色 highlight":"")+"。唔會即刻打下一個，你揀：")+'</p>'
+    +("已記錄"+(l.spreadsheetId&&!store.demo?"，寫返 Sheets 綠色 highlight":"")+"。")+'</p>'
     +'<div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
     +'<p class="ph">'+esc(l.phone)+'</p>'
     +(l.note?'<p class="mini">備註：'+esc(l.note)+'</p>':"")
@@ -1522,9 +1521,7 @@ function winHoldHtml(){
     +'<div class="row" style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp 跟進</a>'
     +'<button class="btn blue" data-act="line-copy" data-id="'+l.id+'">複製訊息去 LINE</button></div>'
     +'<div class="win-actions">'
-    +(paused
-      ?'<button class="btn pri" data-act="win-continue">▶ Resume 繼續打</button>'
-      :'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>')
+    +'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>'
     +'</div>'
     +'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="go-follow">去跟進客戶</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")+'</div>'
