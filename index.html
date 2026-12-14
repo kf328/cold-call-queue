@@ -1011,7 +1011,7 @@ function recordOutcome(outcome){
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
   followUp=outcome==="win"?lead:null;
-  retryLead=outcome==="noanswer"?lead:null;
+  retryLead=null; /* 未能接通唔彈處理版面，直接去下一個 */
   toast("已記錄："+(lead.name||lead.phone)+" — "+outcomeName(outcome));
   afterRecord(lead);
 }
