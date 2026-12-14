@@ -309,9 +309,12 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:f
     outcomes:defOutcomes(),
     break:{enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5},
     ring:{enabled:true,seconds:15}},
-  google:{clientId:"",apiKey:"",appId:"",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
+  google:{clientId:"808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com",apiKey:"AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE",appId:"808867226350",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
     mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,mappings:{},sheetIds:{}}}}
 var store=loadStore();
+if(!store.google.clientId)store.google.clientId="808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com";
+if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE";
+if(!store.google.appId)store.google.appId="808867226350";
 if(!store.google.sheetIds)store.google.sheetIds={};
 if(!store.google.mappings)store.google.mappings={};
 if(store.google.headerRow==null)store.google.headerRow=1;
