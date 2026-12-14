@@ -307,7 +307,7 @@ var idc=0;
 function uid(){idc++;return Date.now().toString(36)+"-"+idc+"-"+Math.random().toString(36).slice(2,7)}
 function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:false,ended:false,
   counters:{calls:0,wins:0},winHold:null,breakUntil:0,breakDone:false,breakStats:{calls:0,wins:0},breakReason:"",breakTotalMs:0,ringing:null,
-  settings:{script:DEF_SCRIPT,scriptEnabled:true,scriptTick:true,scriptUse:[],msg:DEF_MSG,cc:"+66",autoNext:true,pauseSec:3,winPause:true,skipHistory:true,skipDone:true,
+  settings:{script:DEF_SCRIPT,scriptEnabled:true,scriptTick:true,scriptUse:[],msg:DEF_MSG,cc:"+66",callLink:"",autoNext:true,pauseSec:3,winPause:true,skipHistory:true,skipDone:true,
     outcomes:defOutcomes(),
     break:{enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5},
     ring:{enabled:true,seconds:15}},
@@ -333,7 +333,8 @@ if(store.settings.winPause==null)store.settings.winPause=true; /* 上客後停�
 if(store.winHold===undefined)store.winHold=null;
 if(!Array.isArray(store.settings.scriptUse))store.settings.scriptUse=[];
 if(store.settings.pauseSec==null)store.settings.pauseSec=3;
-if(store.settings.autoNext==null)store.settings.autoNext=true; /* 自動撥打預設開，舊存檔冇呢項都當開 */
+if(store.settings.autoNext==null)store.settings.autoNext=true;
+if(store.settings.callLink==null)store.settings.callLink=""; /* 自動撥打預設開，舊存檔冇呢項都當開 */
 if(store.paused==null)store.paused=false;
 if(store.ended==null)store.ended=false;
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
@@ -894,6 +895,13 @@ function ringOverlayHtml(){
     +ringButtonsHtml()
     +'</div></div>';
 }
+function callUrl(phone){
+  var t=String(store.settings.callLink||"").trim(),n=dialNumber(phone);
+  if(!t)return "tel:"+n;
+  if(t.indexOf("{號碼}")>=0)return t.split("{號碼}").join(n);
+  if(t.indexOf("{number}")>=0)return t.split("{number}").join(n);
+  return t+n;
+}
 function dialNow(lead,isAuto){
   if(!lead)return;
   autoDial=isAuto?{leadId:lead.id,name:lead.name||"",phone:lead.phone}:null;
@@ -907,7 +915,7 @@ function dialNow(lead,isAuto){
   }
   render(); /* 先畫明「自動撥打緊邊個」，cut 線返嚟都睇得返 */
   if(isAuto)toast("📞 自動撥打緊下一個："+who);
-  var a=document.createElement("a");a.href="tel:"+dialNumber(lead.phone);
+  var a=document.createElement("a");a.href=callUrl(lead.phone);
   document.body.appendChild(a);a.click();
   setTimeout(function(){a.remove()},1000);
 }
@@ -1512,7 +1520,7 @@ function dialHtml(){
   if(store.demo){
     h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒「有人聽」揀結果":"模擬打出去（Demo）")+'</button>';
   }else{
-    h+='<a class="call-btn" data-act="call-out" href="tel:'+esc(dialNumber(lead.phone))+'">'+ICONS.dial+'打出去</a>';
+    h+='<a class="call-btn" data-act="call-out" href="'+esc(callUrl(lead.phone))+'">'+ICONS.dial+'打出去</a>';
   }
   h+='<button class="answered-btn" data-act="answered">✅ 有人聽 — 直接揀結果</button>';
   h+='<div class="row" style="margin-top:10px">'
@@ -1621,7 +1629,7 @@ function followPageHtml(){
       +'<button class="btn blue" data-act="line-copy" data-id="'+l.id+'">LINE</button>'
       +(store.demo
         ?'<button class="btn" data-act="follow-call" data-id="'+l.id+'">打返俾佢</button>'
-        :'<a class="btn" href="tel:'+esc(dialNumber(l.phone))+'">打返俾佢</a>')
+        :'<a class="btn" href="'+esc(callUrl(l.phone))+'">打返俾佢</a>')
       +'</div><div class="row" style="margin-top:8px">'
       +'<button class="btn ghost" data-act="mark-followed" data-id="'+l.id+'">'+(l.followed?"取消已跟進":"標記已跟進")+'</button>'
       +(l.outcome==="followup"?'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'">放入隊頭再打</button>':"")
@@ -1789,6 +1797,22 @@ function settingsHtml(){
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
     +'<p class="hint">預設：1 上客綠 #93C47D、2 未能接通黃 #FFD966、3 沒興趣橙 #F6B26B、4 再跟進較深淺藍 #6FA8DC、5 資料錯淺紫 #B4A7D6、6 西客紅 #E06666。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
+     +'<section class="card"><h2>第三方通話 App Link</h2>'
+    +'<p class="mini">㩒「打出去」開咗普通電話、唔係 SIMPlus，就喺度揀或者填通話 App 嘅 link 格式，之後所有撥號（包括自動打下一個）都會用呢條 link。{號碼} 會自動換成客人電話。</p>'
+    +'<label class="f" for="set-call-preset">快速揀</label>'
+    +'<select id="set-call-preset">'
+    +'<option value="">系統電話（tel:，預設）</option>'
+    +'<option value="simplus://call?number={號碼}">SIMPlus 試法 1：simplus://call?number={號碼}</option>'
+    +'<option value="simplus://{號碼}">SIMPlus 試法 2：simplus://{號碼}</option>'
+    +'<option value="simplus://dial?number={號碼}">SIMPlus 試法 3：simplus://dial?number={號碼}</option>'
+    +'<option value="whatsapp://send?phone={號碼}">WhatsApp 通話／訊息</option>'
+    +'</select>'
+    +'<label class="f" for="set-call-link">通話 App Link 格式（自訂）</label>'
+    +'<input type="text" id="set-call-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 simplus://call?number={號碼}，留空=系統電話" value="'+esc(s.callLink||"")+'">'
+    +'<p class="hint">而家用緊：<b>'+esc(s.callLink?s.callLink:"tel:{號碼}（系統電話）")+'</b>。SIMPlus 官方冇公開 link 格式，上面三種要逐種試：揀完㩒下面「試開」，開到 SIMPlus 並帶住號碼就係啱嗰種；開唔到或者彈錯誤就試下一種。亦記得喺 iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus。</p>'
+    +(current()?'<a class="btn pri block" href="'+esc(callUrl(current().phone))+'">試開（用隊頭號碼 '+esc(current().phone)+'）</a>'
+      :'<p class="hint">匯入名單之後，呢度會有「試開」掣用隊頭號碼試。</p>')
+    +'</section>'
     +'<section class="card"><h2>撥號、停頓同 Break</h2>'
     +'<label class="switch"><input type="checkbox" id="set-autonext" '+(s.autoNext?"checked":"")+'>'
     +'<span>㩒結果即自動打下一個</span></label>'
@@ -2167,6 +2191,8 @@ document.addEventListener("change",function(e){
     toast(e.target.checked?"呢句開場白會顯示":"呢句開場白唔會顯示");
   }
   else if(id==="skip-history"||id==="set-skip-history"){store.settings.skipHistory=e.target.checked;save()}
+    else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返系統電話 tel:")}
+  else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返系統電話 tel:")}
   else if(id==="skip-done"||id==="set-skip-done"){store.settings.skipDone=e.target.checked;save()}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
