@@ -1810,15 +1810,15 @@ function settingsHtml(){
     +'<p class="mini">㩒「打出去」開咗普通電話、唔係 SIMPlus，就喺度揀或者填通話 App 嘅 link 格式，之後所有撥號（包括自動打下一個）都會用呢條 link。{號碼} 會自動換成客人電話。</p>'
     +'<label class="f" for="set-call-preset">快速揀</label>'
     +'<select id="set-call-preset">'
-    +'<option value="">系統電話（tel:，預設）</option>'
+    +'<option value="">SIMPlus 預設通話（tel:，預設）</option>'
     +'<option value="simplus://call?number={號碼}">SIMPlus 試法 1：simplus://call?number={號碼}</option>'
     +'<option value="simplus://{號碼}">SIMPlus 試法 2：simplus://{號碼}</option>'
     +'<option value="simplus://dial?number={號碼}">SIMPlus 試法 3：simplus://dial?number={號碼}</option>'
     +'<option value="whatsapp://send?phone={號碼}">WhatsApp 通話／訊息</option>'
     +'</select>'
     +'<label class="f" for="set-call-link">通話 App Link 格式（自訂）</label>'
-    +'<input type="text" id="set-call-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 simplus://call?number={號碼}，留空=系統電話" value="'+esc(s.callLink||"")+'">'
-    +'<p class="hint">而家用緊：<b>'+esc(s.callLink?s.callLink:"tel:{號碼}（系統電話）")+'</b>。SIMPlus 官方冇公開 link 格式，上面三種要逐種試：揀完㩒下面「試開」，開到 SIMPlus 並帶住號碼就係啱嗰種；開唔到或者彈錯誤就試下一種。亦記得喺 iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus。</p>'
+    +'<input type="text" id="set-call-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 simplus://call?number={號碼}，留空=SIMPlus 預設通話" value="'+esc(s.callLink||"")+'">'
+    +'<p class="hint">而家用緊：<b>'+esc(s.callLink?s.callLink:"tel:{號碼}（SIMPlus 預設通話）")+'</b>。SIMPlus 官方冇公開 link 格式，上面三種要逐種試：揀完㩒下面「試開」，開到 SIMPlus 並帶住號碼就係啱嗰種；開唔到或者彈錯誤就試下一種。亦記得喺 iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus。</p>'
     +(current()?'<a class="btn pri block" href="'+esc(callUrl(current().phone))+'">試開（用隊頭號碼 '+esc(current().phone)+'）</a>'
       :'<p class="hint">匯入名單之後，呢度會有「試開」掣用隊頭號碼試。</p>')
     +'</section>'
@@ -2199,8 +2199,8 @@ document.addEventListener("change",function(e){
   }
   else if(id==="skip-history"||id==="set-skip-history"){store.settings.skipHistory=e.target.checked;save()}
   else if(id==="set-cc-select"){if(e.target.value!=="custom"){store.settings.cc=e.target.value;save();render();toast("預設區號改為 "+e.target.value)}else{store.settings.cc="";save();render()}}
-    else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返系統電話 tel:")}
-  else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返系統電話 tel:")}
+    else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返 SIMPlus 預設通話 tel:")}
+  else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返 SIMPlus 預設通話 tel:")}
   else if(id==="skip-done"||id==="set-skip-done"){store.settings.skipDone=e.target.checked;save()}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
