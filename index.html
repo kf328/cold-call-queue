@@ -1297,7 +1297,7 @@ var ICONS={
  settings:'<svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.64l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94L14.4 2.9a.5.5 0 0 0-.5-.4h-3.84a.5.5 0 0 0-.47.4l-.36 2.42a7.1 7.1 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.84a.49.49 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.64l1.92 3.32c.14.24.42.34.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.42c.05.24.24.4.48.4h3.84c.24 0 .44-.16.47-.4l.36-2.42a7.1 7.1 0 0 0 1.62-.94l2.39.96c.22.1.45 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>'};
 function bannersHtml(){
   var h="";
-  if(store.demo)h+='<div class="banner demo">Demo 模式：假客示範，撥號只係模擬，唔會真打。 <button data-act="exit-demo" style="font-weight:900;text-decoration:underline;color:inherit">退出 Demo</button></div>';
+  if(store.demo)h+='<div class="banner demo">Demo 模式 <button data-act="exit-demo" style="font-weight:900;text-decoration:underline;color:inherit">退出 Demo</button></div>';
   var ps=pendingSync();
   if(ps.length&&!store.demo)h+='<div class="banner sync">有 '+ps.length+' 筆結果未同步去 Sheets。 <button data-act="sync-all" style="font-weight:900;text-decoration:underline;color:inherit">'+(gBusy?"同步中…":"立即同步")+'</button></div>';
   return h;
@@ -1811,6 +1811,8 @@ function settingsHtml(){
 }
 function deployHtml(){return""}
 function render(){
+  document.body.style.overflow=(view==="dial")?"hidden":"";
+  document.documentElement.style.overflow=(view==="dial")?"hidden":"";
   var chip=document.getElementById("g-chip");
   if(store.demo){chip.textContent="Demo 模式";chip.className="chip off"}
   else if(store.google.email){chip.textContent=store.google.email;chip.className="chip"}
