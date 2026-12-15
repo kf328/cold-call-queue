@@ -803,7 +803,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797311701";
+var APP_VERSION="1797317962";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1121,10 +1121,15 @@ var ICONS={
  follow:'<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.31 0-10 1.67-10 5v3h20v-3c0-3.33-6.69-5-10-5z"/></svg>',
  import:'<svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>',
  settings:'<svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.64l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94L14.4 2.9a.5.5 0 0 0-.5-.4h-3.84a.5.5 0 0 0-.47.4l-.36 2.42a7.1 7.1 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.84a.49.49 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.64l1.92 3.32c.14.24.42.34.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.42c.05.24.24.4.48.4h3.84c.24 0 .44-.16.47-.4l.36-2.42a7.1 7.1 0 0 0 1.62-.94l2.39.96c.22.1.45 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>'};
+function syncBannerHtml(){
+  var ps=pendingSync();
+  if(!ps.length||store.demo)return"";
+  return'<div class="banner sync" style="margin-top:12px">有 '+ps.length+' 筆結果未同步去 Sheets。 <button data-act="sync-all" style="font-weight:900;text-decoration:underline;color:inherit">'+(gBusy?"同步中…":"立即同步")+'</button></div>';
+}
 function bannersHtml(){
   var h="";
   var ps=pendingSync();
-  if(ps.length&&!store.demo)h+='<div class="banner sync">有 '+ps.length+' 筆結果未同步去 Sheets。 <button data-act="sync-all" style="font-weight:900;text-decoration:underline;color:inherit">'+(gBusy?"同步中…":"立即同步")+'</button></div>';
+  if(ps.length&&!store.demo&&view!=="dial")h+=syncBannerHtml();
   return h;
 }
 function followHtml(){
@@ -1238,6 +1243,7 @@ function dialHtml(){
     +'<select id="cb-date" aria-label="回電日期" style="flex:2">'+cbDateOpts()+'</select>'
     +'<select id="cb-time" aria-label="回電時間" style="flex:1">'+cbTimeOpts()+'</select>'
     +'<button class="btn" data-act="cb-pick" style="flex:1;background:'+esc(outcomeColor("followup"))+';color:'+textOn(outcomeColor("followup"))+'">'+esc(outcomeName("followup"))+'</button></div>'
+    +syncBannerHtml()
     +'</section>';
   return h;
 }
