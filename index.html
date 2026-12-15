@@ -41,7 +41,6 @@ header.top .wrap{display:flex;align-items:center;gap:10px;padding-top:12px;paddi
 .logo{width:40px;height:40px;border-radius:12px;background:var(--pri);display:grid;place-items:center;flex:none}
 .logo svg{width:22px;height:22px;fill:var(--pri-ink)}
 header.top h1{font-size:15px;margin:0;font-weight:900;letter-spacing:.02em}
-header.top .sub{font-size:12px;color:var(--dim)}
 .chip{margin-left:auto;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--pri-soft);color:var(--pri);white-space:nowrap}
 .chip.off{background:var(--acc-soft);color:var(--acc)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
@@ -69,7 +68,6 @@ main{padding-top:18px}
 input[type=datetime-local]{height:52px}
 .btn{line-height:1.35}
 .banner{border-radius:14px;padding:13px 16px;font-size:14px;line-height:1.6;margin-bottom:16px;font-weight:600}
-.banner.demo{background:var(--acc-soft);color:var(--acc)}
 .banner.sync{background:var(--blue-soft);color:var(--blue)}
 .banner.err{background:var(--bad-soft);color:var(--bad)}
 .hero h2{font-size:30px;line-height:1.3;margin:4px 0 10px}
@@ -77,10 +75,6 @@ input[type=datetime-local]{height:52px}
 .progress{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
 .progress i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
 .prow{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);font-weight:700}
-.big-name{font-size:44px;font-weight:900;line-height:1.2;margin:14px 0 4px;word-break:break-word}
-.big-phone{font-size:26px;font-weight:700;color:var(--dim);letter-spacing:.03em;margin:0 0 4px}
-.script{background:var(--pri-soft);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.65;margin:14px 0;font-weight:600}
-.script .tag{display:block;font-size:12px;font-weight:800;color:var(--pri);margin-bottom:4px}
 .call-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 4px;min-height:58px;touch-action:manipulation;
   border-radius:18px;background:var(--pri);color:var(--pri-ink);font-size:20px;font-weight:900;text-decoration:none;min-height:54px}
 .call-btn svg{width:28px;height:28px;fill:currentColor}
@@ -88,20 +82,7 @@ input[type=datetime-local]{height:52px}
 .outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .outcomes button{border-radius:14px;padding:12px 4px;font-size:16px;font-weight:800;color:#13211b;min-height:58px;border:1px solid rgba(19,33,27,.14)}
 .outcomes button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.7);font-size:14px;margin-right:5px;vertical-align:-6px}
-.outcomes button.oc1{background:#00FF00}
-.outcomes button.oc2{background:#FFFF00}
-.outcomes button.oc3{background:#FF9900}
-.outcomes button.oc4{background:#4A86E8}
-.outcomes button.oc5{background:#9900FF}
-.outcomes button.oc6{background:#FF0000}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid rgba(19,33,27,.18)}
-.legend{display:flex;flex-wrap:wrap;gap:8px}
-.legend span{padding:8px 12px;border-radius:99px;font-weight:800;font-size:14px;color:#13211b;border:1px solid rgba(19,33,27,.14)}
-.cb-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.cb-row button{border:1.5px dashed var(--line);border-radius:12px;padding:11px 4px;font-weight:700;font-size:14px;color:var(--dim);min-height:48px}
-.switch{display:flex;align-items:center;gap:12px;padding:12px 0;font-weight:700;font-size:15px;cursor:pointer}
-.switch input{width:26px;height:26px;accent-color:var(--pri);flex:none;margin:0}
-.switch small{display:block;font-weight:500;color:var(--dim);font-size:13px;margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
 .stat b{display:block;font-size:28px;font-weight:900}
@@ -118,19 +99,12 @@ td:last-child{text-align:right;font-weight:800}
 .map-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .map-grid label{font-size:13px;font-weight:800;color:var(--dim);display:block}
 .map-grid select{margin-top:5px;min-height:46px;padding:9px 10px}
-ol.steps{margin:8px 0;padding-left:22px;line-height:1.85;font-size:14.5px}
-ol.steps code,code.k{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;word-break:break-all}
 details.card summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0;min-height:44px;display:flex;align-items:center}
 .privacy{font-size:13.5px;color:var(--dim);line-height:1.75}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;font-size:15px;
   display:none;z-index:90;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
-.follow{border:2px solid var(--pri)}
 .mini{font-size:13px;color:var(--dim);line-height:1.6}
-.countdown{text-align:center;border:2px solid var(--acc)}
-.cd-num{font-size:80px;font-weight:900;line-height:1.05;color:var(--acc)}
-.countdown .progress i{background:var(--acc);transition:none}
-.paused-card{border:2px solid var(--blue)}
 .order-row{display:flex;align-items:center;gap:7px;padding:10px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .order-row.dragging{background:var(--pri-soft);border-radius:12px}
 .drag-handle{flex:none;width:42px;height:48px;font-size:21px;color:var(--dim);touch-action:none;cursor:grab;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
@@ -138,12 +112,8 @@ details.card summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0
 .order-idx{flex:none;min-width:22px;text-align:center;font-weight:900;color:var(--dim)}
 .order-row .meta{flex:1 1 110px;min-width:0}
 .chip-st{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--bg);color:var(--dim);white-space:nowrap;vertical-align:2px}
-.icon-btn{flex:none;width:38px;height:46px;border:1.5px solid var(--line);border-radius:10px;font-size:17px;font-weight:900;color:var(--ink)}
-.icon-btn:disabled{opacity:.3}
 .pick-btn{flex:none;padding:11px 13px;min-height:46px;margin-left:auto}
 .follow-item{padding:14px 2px;border-bottom:1px solid var(--line)}
-.follow-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.follow-actions .btn{padding:11px 4px;font-size:14.5px;min-height:48px}
 .oc-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
 .oc-edit .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-weight:900;flex:none}
 .oc-edit input[type=text]{flex:0 1 148px;width:148px;min-width:0;min-height:46px}
@@ -151,21 +121,8 @@ details.card summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0
 .oc-edit input[type=color]{width:54px;height:46px;padding:3px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);flex:none;cursor:pointer}
 .oc-palette{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;padding-left:34px}
 .oc-palette button{width:28px;height:28px;min-height:28px;border-radius:50%;border:1px solid rgba(19,33,27,.22);padding:0}
-.auto-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:12px;padding:10px 13px;margin:12px 0;font-size:13.5px;font-weight:800;line-height:1.5}
-.auto-line.on{background:var(--pri-soft);color:var(--pri)}
-.auto-line.off{background:var(--acc-soft);color:var(--acc)}
-.auto-line .btn{flex:none;margin-left:auto;padding:8px 14px;min-height:42px;font-size:14px}
 .script-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}.script-pop-box{background:var(--card);width:100%;max-width:520px;max-height:70dvh;overflow:auto;border-radius:20px;padding:18px}.compact-name{font-size:26px;font-weight:900;line-height:1.15}.compact-phone{font-size:26px;font-weight:700;color:var(--dim)}
 .set-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0}.set-arrow{font-size:18px;color:var(--dim)}
-.auto-banner{border:1.5px solid var(--pri);background:var(--pri-soft);text-align:center;padding:8px 12px;margin-bottom:10px}
-.auto-banner h2{font-size:15px;line-height:1.3;margin:0}.auto-banner p{margin:2px 0 0;font-size:12.5px}
-.ring-card{border:2px solid var(--acc);text-align:center}
-.ring-remain{font-size:44px;font-weight:900;color:var(--acc);line-height:1.15;font-variant-numeric:tabular-nums}
-.ring-overlay{position:fixed;inset:0;z-index:60;background:rgba(10,20,15,.74);display:grid;place-items:center;padding:18px}
-.ring-box{background:var(--card);color:var(--ink);border-radius:22px;padding:24px 20px;max-width:520px;width:100%;text-align:center;box-shadow:var(--shadow)}
-.ring-box h2{font-size:27px;margin:0 0 8px;line-height:1.35}
-.ring-box .btn{width:100%;padding:17px 10px;font-size:18px;margin-top:10px}
-.break-clock{font-size:72px;font-weight:900;line-height:1.1;color:var(--pri);font-variant-numeric:tabular-nums}
 .preview-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
 table.preview{border-collapse:collapse;font-size:13px;min-width:100%}
 table.preview th,table.preview td{padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;text-align:left;vertical-align:top}
@@ -178,67 +135,14 @@ table.preview tr.pre td{opacity:.45}
 .map-warn{background:var(--acc-soft);color:var(--acc);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;line-height:1.6;margin:10px 0}
 .map-summary{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .map-summary span{background:var(--pri-soft);color:var(--pri);font-weight:800;font-size:13px;padding:6px 11px;border-radius:99px}
-/* 開場白 tick 清單 */
-.script-tick{background:var(--pri-soft);border-radius:14px;padding:12px;margin:14px 0}
-.script-tick .tag{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--pri);margin:0 2px 8px}
-.script-tick .tag .prog{font-size:13px;background:var(--card);border-radius:99px;padding:2px 10px}
-.tick-list{display:grid;gap:8px}
-.tick-row{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:var(--card);
-  border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16.5px;line-height:1.5;font-weight:600;min-height:52px}
-.tick-row .box{flex:none;width:30px;height:30px;border-radius:9px;border:2.5px solid var(--pri);
-  display:grid;place-items:center;font-size:19px;font-weight:900;color:var(--pri-ink);background:transparent;margin-top:1px}
-.tick-row.done{background:var(--pri-soft);border-color:var(--pri)}
-.tick-row.done .box{background:var(--pri)}
-.tick-row.done .tx{color:var(--dim);text-decoration:line-through}
-.script-use-row{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border:1.5px solid var(--line);
-  border-radius:12px;margin-top:8px;font-size:15px;line-height:1.55;font-weight:600;cursor:pointer;background:var(--card)}
-.script-use-row input{width:26px;height:26px;accent-color:var(--pri);flex:none;margin:1px 0 0}
-.script-use-row.off .tx{color:var(--dim);text-decoration:line-through}
-.answered-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:17px;margin-top:10px;
-  border-radius:16px;background:var(--pri-soft);color:var(--pri);border:2.5px solid var(--pri);
-  font-size:21px;font-weight:900;min-height:64px}
-/* 接通版面：全屏一屏，六個掣固定下半部，唔使拉上拉落 */
-body.answered-open{overflow:hidden}
-.answered-overlay{position:fixed;inset:0;height:100dvh;z-index:65;background:var(--bg);color:var(--ink);
-  display:flex;flex-direction:column;overscroll-behavior:contain;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.answered-top{flex:none;display:flex;align-items:center;gap:10px}
-.answered-back{flex:none;padding:8px 14px;min-height:42px;border-radius:99px;border:1.5px solid var(--line);
-  background:var(--card);font-weight:800;font-size:14px;color:var(--dim)}
-.answered-top .ttl{font-weight:900;font-size:16px;color:var(--pri)}
-.answered-head{flex:none;padding:6px 2px 2px}
-.answered-head .nm{font-size:34px;font-weight:900;line-height:1.15;word-break:break-word}
-.answered-head .ph{font-size:19px;font-weight:700;color:var(--dim)}
-.answered-script{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:8px 0 10px}
-.answered-script .script-tick{margin:0}
-.answered-script .script{margin:0}
-.answered-note{flex:none;margin-bottom:10px}
-.answered-note input{min-height:46px;padding:10px 14px}
-.answered-outcomes{flex:none;height:min(44dvh,400px);display:grid;grid-template-columns:1fr 1fr;
-  grid-template-rows:repeat(3,1fr);gap:10px}
-.answered-outcomes button{border-radius:16px;padding:10px 6px;font-size:21px;font-weight:900;
-  border:1px solid rgba(19,33,27,.16);min-height:0}
-.answered-outcomes button .n{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;
-  background:rgba(255,255,255,.72);font-size:15px;margin-right:6px;vertical-align:-7px}
-.script-toggle{display:flex;align-items:center;gap:10px;margin:14px 0 0}
-.script-toggle .lbl{font-weight:800;font-size:14px;color:var(--dim)}
-.script-toggle button{margin-left:auto;padding:10px 18px;min-height:46px;border-radius:99px;
-  font-weight:900;font-size:15.5px;border:2px solid var(--pri);background:var(--pri-soft);color:var(--pri)}
-.script-toggle button.off{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
-.answered-top .script-toggle{margin:0 0 0 auto}
-.answered-top .script-toggle .lbl{display:none}
-.answered-top .script-toggle button{padding:8px 14px;min-height:42px;font-size:14.5px}
-.answered-overlay.no-script .answered-outcomes{flex:1 1 auto;height:auto;min-height:0}
-.answered-overlay.no-script .answered-outcomes button{font-size:26px;border-radius:20px}
 .win-card{border:2.5px solid #00FF00;text-align:center;padding:26px 18px}
 .win-card h2{font-size:34px;margin:0 0 6px}
 .win-card .nm{font-size:36px;font-weight:900;line-height:1.2;word-break:break-word}
 .win-card .ph{font-size:22px;font-weight:700;color:var(--dim);margin:2px 0 10px}
 .win-actions{display:grid;gap:12px;margin-top:18px}
 .win-actions .btn{padding:19px 12px;font-size:20px;border-radius:16px}
-@media(max-width:420px){.answered-overlay.no-script .answered-outcomes button{font-size:23px}.win-card .nm{font-size:32px}}
-@media(max-width:420px){.big-name{font-size:38px}.outcomes button{font-size:15px}.hero h2{font-size:26px}.cd-num{font-size:68px}
-  .answered-head .nm{font-size:30px}.answered-outcomes button{font-size:19px}.tick-row{font-size:16px}}
+@media(max-width:420px){.win-card .nm{font-size:32px}}
+  .outcomes button{font-size:15px}.hero h2{font-size:26px}}
 </style>
 </head>
 <body>
@@ -295,28 +199,20 @@ function textOn(hex){
   var lum=0.2126*lin(c.red)+0.7152*lin(c.green)+0.0722*lin(c.blue);
   return lum>0.179?"#13211b":"#ffffff";
 }
-var OLD_DEF_SCRIPT="你好{稱呼}，唔好意思打擾你少少時間，我想同你介紹一樣嘢，啱唔啱聽一分鐘？";
-var DEF_SCRIPT="你好{稱呼}，唔好意思打擾你少少時間。\n我想同你介紹一樣嘢。\n啱唔啱聽一分鐘？";
-var DEF_MSG="你好{稱呼}，多謝你頭先接聽。我係頭先打俾你嗰位，資料喺度，你慢慢睇，有咩問題隨時搵我。";
-var view="dial", toastTimer=null, confirmKey="", followUp=null, retryLead=null, lastDone=null;
-var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
-var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
+var view="dial", toastTimer=null, confirmKey="", lastDone=null;
+var importDraft="", noteDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
+var suppressClickUntil=0, dragState=null, lastCountedId="";
 var autoDial=null,pauseAfterCall=false,showInfo=false; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
-var scriptOpen=false, answeredLeadId=null;
-var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
-var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
+var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */
 var gToken="", gTokenExp=0, gTabs=[], gHeaders=[], gRows=[], gBusy=false, gMsg="", gMsgKind="ok";
 var importRows=[], importMapping=null, importHeaderRow=1, importSource="";
 var importDone=null; /* 匯入完成確認畫面，㩒確認先入打電話版面 */
 var importStartRow=0; /* 手動匯入由第幾行開始，0=自動 */
 var idc=0;
 function uid(){idc++;return Date.now().toString(36)+"-"+idc+"-"+Math.random().toString(36).slice(2,7)}
-function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:false,ended:false,
-  counters:{calls:0,wins:0},winHold:null,breakUntil:0,breakDone:false,breakStats:{calls:0,wins:0},breakReason:"",breakTotalMs:0,ringing:null,
-  settings:{script:DEF_SCRIPT,scriptEnabled:true,scriptTick:true,scriptUse:[],msg:DEF_MSG,cc:"+852",callLink:"",autoNext:true,pauseSec:3,winPause:true,skipHistory:true,skipDone:true,
-    outcomes:defOutcomes(),
-    break:{enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5},
-    ring:{enabled:true,seconds:15}},
+function emptyStore(){return{leads:[],history:{},demo:false,backup:null,
+  counters:{calls:0,wins:0},winHold:null,
+  settings:{cc:"+852",callApp:"simplus",outcomes:defOutcomes()},
   google:{clientId:"808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com",apiKey:"AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE",appId:"808867226350",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
     mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
@@ -334,40 +230,22 @@ if(store.google.spreadsheetId&&store.google.sheetTitle&&store.google.mapping.pho
    !store.google.mappings[store.google.spreadsheetId+"|"+store.google.sheetTitle])
   store.google.mappings[store.google.spreadsheetId+"|"+store.google.sheetTitle]=
     {mapping:Object.assign({},store.google.mapping),headerRow:store.google.headerRow,manual:false};
-if(store.settings.script===OLD_DEF_SCRIPT)store.settings.script=DEF_SCRIPT; /* 舊預設一句過，轉逐句 tick 版 */
-if(store.settings.scriptEnabled==null)store.settings.scriptEnabled=true; /* 開場白成個顯示預設開，可手動熄 */
-if(store.settings.scriptTick==null)store.settings.scriptTick=true; /* 開場白 tick 模式預設開 */
-if(store.settings.winPause==null)store.settings.winPause=true; /* 上客後停低等揀暫停／繼續，預設開 */
 if(store.winHold===undefined)store.winHold=null;
-if(!Array.isArray(store.settings.scriptUse))store.settings.scriptUse=[];
-if(store.settings.pauseSec==null)store.settings.pauseSec=3;
-if(store.settings.autoNext==null)store.settings.autoNext=true;
-if(store.settings.callLink==null)store.settings.callLink="";
 if(store.settings.cc==="+66")store.settings.cc="+852";
 var RAW_OC={"#00c853":"#00FF00","#ffea00":"#FFFF00","#ff6d00":"#FF9900","#2979ff":"#4A86E8","#0000ff":"#4A86E8","#9fc5e8":"#4A86E8","#6d9eeb":"#4A86E8","#aa00ff":"#9900FF","#ff1744":"#FF0000"};
 if(store.settings.outcomes)store.settings.outcomes.forEach(function(o){var k=String(o.color||"").toLowerCase();if(RAW_OC[k])o.color=RAW_OC[k]});
-store.settings.skipDone=false;store.settings.skipHistory=false;store.settings.autoNext=true;
-store.paused=false;store.ended=false; /* 暫停/結束/響鈴提示已移除 */ /* 預設區號改香港 */ /* 自動撥打預設開，舊存檔冇呢項都當開 */
-if(store.paused==null)store.paused=false;
-if(store.ended==null)store.ended=false;
+/* 暫停/結束/break/響鈴/開場白已移除：舊存檔殘留欄位唔再讀，唔會 block 自動撥號 */
 if(!Array.isArray(store.settings.outcomes)||store.settings.outcomes.length!==6)store.settings.outcomes=defOutcomes();
 else store.settings.outcomes=store.settings.outcomes.map(function(o,i){var d=DEF_OUTCOMES[i];
   var c=/^#[0-9a-fA-F]{6}$/.test((o&&o.color)||"")?o.color:d.color;
   if((OLD_DEF_COLORS[d.id]||[]).indexOf(c.toUpperCase())>=0)c=d.color; /* 舊預設自動轉新預設，自己改過嘅保留 */
   return{id:d.id,name:String((o&&o.name)||d.name),color:c}});
-if(!store.settings.break)store.settings.break={enabled:true,callEnabled:true,winEnabled:true,callEvery:100,winEvery:10,minutes:5};
 if(!store.counters)store.counters={calls:0,wins:0};
-if(store.breakUntil==null)store.breakUntil=0;
-if(store.breakDone==null)store.breakDone=false;
-if(!store.breakStats)store.breakStats={calls:0,wins:0};
 store.leads.forEach(function(l){if(l.outcome)l.outcome=outcomeId(l.outcome)});
 if(store.winHold){
   var winHoldCheck=store.leads.filter(function(l){return l.id===store.winHold.leadId})[0];
   if(!winHoldCheck||winHoldCheck.outcome!=="win")store.winHold=null;
 }
-if(store.breakUntil&&store.breakUntil<=Date.now()){store.breakUntil=0;store.breakDone=true}
-if(!store.settings.ring)store.settings.ring={enabled:true,seconds:15};
-store.ringing=null;
 function loadStore(){try{var s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.leads&&s.settings&&s.google)return s}catch(e){}return emptyStore()}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){toast("本機儲存空間不足，資料可能存唔到")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -377,8 +255,6 @@ function dateStr(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.g
 function todayStr(){return dateStr(new Date())}
 function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return dateStr(d)}
 function nowStr(){var d=new Date();return dateStr(d)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())}
-function fill(tpl,name){return String(tpl||"").split("{稱呼}").join(name||"").split("{name}").join(name||"")}
-/* ---------- 開場白 tick：設定一行一句，每句可 tick 揀用唔用 ---------- */
 function digits(p){return String(p||"").replace(/\D/g,"")}
 /* 複製用本地號碼：唔包區號（+852／852／00852 開頭都剝走，本地號碼原樣保留） */
 function localNumber(p){
@@ -582,14 +458,11 @@ function parseRawRows(text){
   return String(text||"").split(/\r?\n/).filter(function(l){return l.trim()}).map(splitCsvLine);
 }
 function listFromRows(rows,mapping,headerRow,extra,startRow){
-  var start=Math.max(headerRow>0?headerRow:0,(startRow||0)-1),out=[],skippedDone=0;
-  var knownResults=outcomeDefs().map(function(o){return o.name})
-    .concat(DEF_OUTCOMES.map(function(o){return o.name}),LEGACY_OUTCOMES);
+  var start=Math.max(headerRow>0?headerRow:0,(startRow||0)-1),out=[];
   for(var r=start;r<rows.length;r++){
     var row=rows[r]||[],phone=mapping.phone>=0?row[mapping.phone]:"";
     if(!isPhone(phone))continue;
     var result=mapping.result>=0?String(row[mapping.result]||"").trim():"";
-    if(store.settings.skipDone&&knownResults.indexOf(result)>=0){skippedDone++;continue}
     var it={name:mapping.name>=0?(row[mapping.name]||""):"",phone:String(phone).trim(),
       note:mapping.note>=0?(row[mapping.note]||""):"",
       callback:mapping.callback>=0?String(row[mapping.callback]||"").trim():"",
@@ -598,7 +471,7 @@ function listFromRows(rows,mapping,headerRow,extra,startRow){
     if(extra)Object.assign(it,extra);
     out.push(it);
   }
-  return{list:out,skippedDone:skippedDone};
+  return{list:out};
 }
 function setupImportPreview(text,source){
   var rows=parseRawRows(text);
@@ -612,7 +485,7 @@ function setupImportPreview(text,source){
   toast("預覽咗 "+rows.length+" 行，確認邊欄係稱呼／電話先匯入");
 }
 function addLeads(list,append){
-  var seen={},skippedDup=0,skippedHist=0;
+  var seen={},skippedDup=0;
   var keepDone=append?[]:store.leads.filter(function(l){return l.outcome});
   keepDone.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
@@ -620,7 +493,6 @@ function addLeads(list,append){
   list.forEach(function(it){
     var key=digits(dialNumber(it.phone));
     if(seen[key]){skippedDup++;return}
-    if(store.settings.skipHistory&&store.history[key]){skippedHist++;return}
     seen[key]=1;fresh.push(it);
   });
   var base=append?maxPos():0;
@@ -630,8 +502,8 @@ function addLeads(list,append){
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
   store.leads=append?store.leads.concat(leads):keepDone.concat(leads);
-  followUp=null;retryLead=null;lastDone=null;noteDraft="";store.winHold=null;store.paused=false;store.ended=false;save();
-  return{added:leads.length,dup:skippedDup,hist:skippedHist};
+  lastDone=null;noteDraft="";store.winHold=null;save();
+  return{added:leads.length,dup:skippedDup};
 }
 /* ---------- Demo ---------- */
 function startDemo(){
@@ -643,38 +515,31 @@ function startDemo(){
     ["林小姐","6012 3456"]];
   store.leads=demo.map(function(d,i){return{id:uid(),name:d[0],phone:d[1],note:"",outcome:"",callback:"",
     lastCall:"",calledAt:"",position:i+1,rowIndex:0,spreadsheetId:"",sheetTitle:"",pendingSync:false}});
-  followUp=null;retryLead=null;lastDone=null;simCalling=false;autoDial=null;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;view="dial";
-  store.settings.autoNext=true; /* Demo 一定示範到自動撥打，唔受之前熄咗影響 */
-  if(store.settings.ring)store.settings.ring.enabled=true;
-  save();render();
-  toast("Demo 模式：10 個假客，自動撥打已開，唔會真打");
+  lastDone=null;simCalling=false;autoDial=null;store.winHold=null;store.counters={calls:0,wins:0};view="dial";
+    save();render();
+  toast("Demo 模式：10 個假客，㩒結果即自動打下一個，唔會真打");
 }
-function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=false;simCalling=false;autoDial=null;followUp=null;retryLead=null;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("已退出 Demo")}
+function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=false;simCalling=false;autoDial=null;store.winHold=null;store.counters={calls:0,wins:0};save();render();toast("已退出 Demo")}
 /* ---------- 記錄結果 ---------- */
-/* 自動撥打目前隊頭：停頓倒數完先撥。回傳有冇排到，畀暫停／break 恢復共用，唔好卡住 */
+/* 㩒結果即自動撥打下一個（0 秒延遲）；上客停喺上客畫面，暫停掣 armed 就停低休息 */
 function maybeAutoDial(){
   var nxt=current();
-  if(!store.settings.autoNext||!nxt||store.paused||store.ended||store.breakUntil||store.breakDone)return false;
+  if(!nxt)return false;
   setTimeout(function(){
-    if(!store.paused&&!store.ended&&!store.breakUntil&&!store.breakDone&&view==="dial"&&current()&&current().id===nxt.id)
-      dialNow(nxt,true);
+    if(view==="dial"&&current()&&current().id===nxt.id)dialNow(nxt,true);
   },0);
   return true;
 }
 function afterRecord(lead){
   lastDone=lead.id;noteDraft="";simCalling=false;autoDial=null;
-  if(lead.outcome==="win"&&store.settings.winPause!==false)
-    store.winHold={leadId:lead.id,paused:false};
+  if(lead.outcome==="win")store.winHold={leadId:lead.id,paused:false};
   save();render();
   if(lead.spreadsheetId&&!store.demo)syncLead(lead).then(function(ok){
     if(ok)render();else{render();toast("寫返 Sheets 失敗，已保留待同步")}
   });
   if(store.winHold){pauseAfterCall=false;return} /* 上客畫面本身已經停低，暫停掣唔好留到下一 call 先觸發 */
   if(pauseAfterCall){pauseAfterCall=false;render();toast("已暫停休息，唔自動打下一個；準備好㩒「打出去」");return}
-  if(maybeAutoDial())return;
-  /* 冇自動打要講明原因，唔好靜靜雞停喺度令人以為功能冇咗 */
-  if(current()&&store.paused)toast("已記錄。而家暫停緊，唔會自動撥；㩒「繼續打」就會恢復自動撥打");
-  else if(current()&&!store.settings.autoNext)toast("已記錄。自動撥打而家係關，㩒畫面「開啟自動撥打」先會自動打下一個");
+  maybeAutoDial();
 }
 function countCall(outcome,leadId){
   store.counters.calls++;
@@ -684,11 +549,7 @@ function countCall(outcome,leadId){
 function callUrl(phone){
   var n=dialNumber(phone);
   if(store.settings.callApp==="webex")return "webextel://"+n;
-  var t=String(store.settings.callLink||"").trim();
-  if(!t)return "tel:"+n;
-  if(t.indexOf("{號碼}")>=0)return t.split("{號碼}").join(n);
-  if(t.indexOf("{number}")>=0)return t.split("{number}").join(n);
-  return t+n;
+  return "tel:"+n; /* SIMPlus 靠電話預設通話 App 設定，唔用自訂撥號 link */
 }
 function dialNow(lead,isAuto){
   if(!lead)return;
@@ -713,13 +574,13 @@ function winHoldLead(){
   return(l&&l.outcome==="win")?l:null;
 }
 function winContinue(){
-  store.winHold=null;followUp=null;store.paused=false;save();view="dial";window.scrollTo(0,0);
+  store.winHold=null;save();view="dial";window.scrollTo(0,0);
   if(maybeAutoDial())toast("繼續打下一個");
-  else{render();toast(current()?(store.settings.autoNext?"繼續打":"自動撥打係關，㩒「打出去」打下一個"):"呢批名單打完啦")}
+  else{render();toast(current()?"繼續打":"呢批名單打完啦")}
 }
 function pickLead(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
-  autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  autoDial=null;store.winHold=null;simCalling=false;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
   noteDraft="";save();render();
   toast("已置頂："+(lead.name||lead.phone));
@@ -739,8 +600,7 @@ function recordOutcome(outcome){
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
-  followUp=outcome==="win"?lead:null;
-  retryLead=null; /* 未能接通唔彈處理版面，直接去下一個 */
+  /* 未能接通唔彈處理版面，直接去下一個 */
   toast("已記錄："+(lead.name||lead.phone)+" — "+outcomeName(outcome));
   afterRecord(lead);
 }
@@ -753,7 +613,6 @@ function setCallback(days,custom){
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
-  followUp=null;retryLead=null;
   toast("已排回電："+when.slice(0,16).replace("T"," "));
   afterRecord(lead);
 }
@@ -769,7 +628,7 @@ function undoLast(){
   if((lead.lastCall||"").slice(0,10)===todayStr())adjustDaily(lead.outcome,-1);
   lead.outcome="";lead.callback="";lead.calledAt="";lead.lastCall="";
   lead.position=(pending().length?Math.min.apply(null,pending().map(function(l){return l.position})):1)-1;
-  lastDone=null;followUp=null;retryLead=null;store.winHold=null;store.paused=false;
+  lastDone=null;store.winHold=null;
   resyncLead(lead);render();toast("已復原上一筆，重新排喺最前");
 }
 function resyncLead(lead){
@@ -780,7 +639,7 @@ function resyncLead(lead){
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  lead.outcome="";lead.callback=""; /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */autoDial=null;store.winHold=null;store.ended=false;store.paused=false;simCalling=false;
+  lead.outcome="";lead.callback=""; /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */autoDial=null;store.winHold=null;simCalling=false;
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
@@ -812,7 +671,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797326420";
+var APP_VERSION="1797354667";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -957,7 +816,7 @@ function pullFromSheet(append){
     sheetWidth:rowsWidth(gRows,m)},g.startRow);
   store.demo=false;
   var res=addLeads(built.list,append);
-  importDone={added:res.added,detail:[effStartRow(g.headerRow,g.startRow)>1?"由第 "+effStartRow(g.headerRow,g.startRow)+" 行開始":"",built.skippedDone?"跳過已有結果 "+built.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+  importDone={added:res.added,detail:[effStartRow(g.headerRow,g.startRow)>1?"由第 "+effStartRow(g.headerRow,g.startRow)+" 行開始":"",res.dup?"重複跳過 "+res.dup+" 個":""].filter(Boolean).join("，")};
   view="import";render();window.scrollTo(0,0);
 }
 /* 每個客記住自己份表嘅欄位對應，寫返嗰陣唔會俾其他份表嘅設定影響 */
@@ -1149,30 +1008,8 @@ function bannersHtml(){
   if(ps.length&&!store.demo&&view!=="dial")h+=syncBannerHtml();
   return h;
 }
-function followHtml(){
-  if(!followUp)return"";
-  var l=followUp,msg=fill(store.settings.msg,l.name);
-  var wa="https://wa.me/"+digits(dialNumber(l.phone))+"?text="+encodeURIComponent(msg);
-  return'<section class="card follow"><h2>跟進：'+esc(l.name||l.phone)+'（'+esc(outcomeName(l.outcome))+'）</h2>'
-    +'<p class="mini">'+esc(msg)+'</p><div class="row">'
-    +'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp 跟進</a>'
-    +'<button class="btn blue" data-act="line-copy" data-id="'+l.id+'">複製訊息去 LINE</button>'
-    +'<button class="btn ghost" data-act="dismiss-follow" style="flex:0 0 auto">收起</button></div></section>';
-}
-function retryHtml(){
-  if(!retryLead)return"";
-  var l=retryLead;
-  return'<section class="card"><h2>'+esc(outcomeName("noanswer"))+'：'+esc(l.name||l.phone)+'</h2>'
-    +'<p class="mini">想點處理呢個號碼？唔處理就照打下一個，之後喺名單頁都回收到。</p><div class="row">'
-    +'<button class="btn" data-act="retry-tail">回收到隊尾再打</button>'
-    +'<button class="btn blue" data-act="retry-cb">聽日回電（'+esc(outcomeName("followup"))+'）</button>'
-    +'<button class="btn ghost" data-act="dismiss-retry" style="flex:0 0 auto">唔使</button></div></section>';
-}
 function winHoldHtml(){
   var l=winHoldLead();if(!l)return"";
-  var paused=!!store.winHold.paused;
-  var msg=fill(store.settings.msg,l.name);
-  var wa="https://wa.me/"+digits(dialNumber(l.phone))+"?text="+encodeURIComponent(msg);
   var winsToday=todayDone().filter(function(x){return x.outcome==="win"}).length;
   var nxt=current();
   return'<section class="card win-card"><h2>'+("🎉 "+esc(outcomeName("win"))+"！")+'</h2>'
@@ -1209,7 +1046,7 @@ function cbTimeOpts(){
   return out;
 }
 function dialHtml(){
-  var h=bannersHtml()+followHtml()+retryHtml()+"";
+  var h=bannersHtml();
   var lead=current(),total=store.leads.length,done=doneLeads().length;
   if(!total){
     return h+'<section class="card hero"><h2>貼上名單，<br>一㩒打一個。</h2>'
@@ -1386,8 +1223,6 @@ function followPageHtml(){
     return h;
   }
   h+=list.map(function(l){
-    var msg=fill(store.settings.msg,l.name);
-    var wa="https://wa.me/"+digits(dialNumber(l.phone))+"?text="+encodeURIComponent(msg);
     var oc=outcomeColor(l.outcome);
     return'<div class="follow-item"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
       +'<span style="font-weight:900;font-size:18px">'+esc(l.name||"（冇稱呼）")+'</span>'
@@ -1534,12 +1369,8 @@ function confirmBtn(key,label,act){
   if(confirmKey===key)return'<button class="btn bad block" data-act="'+act+'" style="margin-top:10px">再㩒一次確認：'+label+'</button>';
   return'<button class="btn '+(key==="clear-all"?"bad":"ghost")+' block" data-act="ask-confirm" data-k="'+key+'" style="margin-top:10px">'+label+'</button>';
 }
-var CC_LIST=[["+66","泰國"],["+852","香港"],["+853","澳門"],["+86","中國"],["+886","台灣"],["+60","馬來西亞"],["+65","新加坡"],["+84","越南"],["+63","菲律賓"],["+62","印尼"],["+855","柬埔寨"],["+856","老撾"],["+95","緬甸"],["+81","日本"],["+82","韓國"],["+91","印度"],["+61","澳洲"],["+44","英國"],["+1","美國／加拿大"]];
 function settingsHtml(){
-  var s=store.settings,g=store.google,ps=(s.pauseSec==null?3:+s.pauseSec);
   var defs=outcomeDefs();
-  var pauseOpts="";
-  for(var pi=0;pi<=10;pi++)pauseOpts+='<option value="'+pi+'"'+(ps===pi?" selected":"")+'>'+pi+' 秒'+(pi===0?"（即刻打下一個）":pi===3?"（預設）":"")+'</option>';
   var h=bannersHtml()
     +'<section class="card"><h2>結果名稱同顏色</h2>'
     +'<p class="mini">改名、改顏色即時生效，撥號掣、名單 chip、報告同 Sheets highlight 全部跟新設定，自動存喺呢部機。</p>'
@@ -1578,12 +1409,6 @@ function settingsHtml(){
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
-function cancelCountdown(){}
-function clearRing(){}
-function ringCfg(){return{enabled:false,seconds:15}}
-function ringLead(){return null}
-function pauseSession(){}function resumeSession(){}function endSession(){}function startNewRound(){}
-function winPauseNow(){}function openAnswered(){}function moveLead(){}
 function render(){
   document.body.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   document.documentElement.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
@@ -1646,32 +1471,10 @@ document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.getAttribute("data-act"),id=el.getAttribute("data-id");
   if(act==="tab"){
-    
-    if(countdown){autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
     view=el.getAttribute("data-v");confirmKey="";render();window.scrollTo(0,0);
   }
   else if(act==="go-dial"){view="dial";render();window.scrollTo(0,0)}
-  else if(act==="go-order"){view="order";render();window.scrollTo(0,0)}
   else if(act==="go-follow"){view="follow";render();window.scrollTo(0,0)}
-  else if(act==="enable-auto"){
-    store.settings.autoNext=true;save();render();
-    var esec=+store.settings.pauseSec;if(isNaN(esec))esec=3;
-    toast("🔁 自動撥打已開啟：㩒結果後停頓 "+esec+" 秒自動打下一個");
-  }
-  else if(act==="cd-now"){
-    var cl=countdown?store.leads.filter(function(x){return x.id===countdown.leadId})[0]:current();
-    render();dialNow(cl,true);
-  }
-  else if(act==="cd-pause"){autoDial=null;store.paused=true;save();render();toast("已暫停，停喺呢個客；㩒「繼續打」會恢復自動撥打")}
-  else if(act==="cd-skip"){
-    var sl=countdown?store.leads.filter(function(x){return x.id===countdown.leadId})[0]:current();
-    
-    if(sl){sl.position=maxPos()+1;noteDraft="";save();toast("已跳過，排去最後："+(sl.name||sl.phone))}
-    var sn=current(),ssec=+store.settings.pauseSec;if(isNaN(ssec))ssec=3;
-    if(sn&&store.settings.autoNext&&!store.paused&&ssec>0)startCountdown(sn,ssec);else render();
-  }
-  else if(act==="end-break")endBreak();
-  else if(act==="add-break")addBreak();
   else if(act==="oc-preset"){
     var od=outcomeDefs().filter(function(o){return o.id===id})[0];
     if(od){od.color=el.getAttribute("data-c");save();render();toast("已改「"+od.name+"」顏色")}
@@ -1679,20 +1482,7 @@ document.addEventListener("click",function(e){
   else if(act==="restore-outcomes"){
     store.settings.outcomes=defOutcomes();confirmKey="";save();render();toast("已還原預設名稱同顏色");
   }
-  else if(act==="toggle-script"){
-    store.settings.scriptEnabled=store.settings.scriptEnabled===false;save();
-    var sc3=document.getElementById("answered-script"),st3=sc3?sc3.scrollTop:0,wy3=window.scrollY;
-    render();
-    var sc4=document.getElementById("answered-script");if(sc4)sc4.scrollTop=st3;
-    if(!document.querySelector(".answered-overlay"))window.scrollTo(0,wy3);
-    toast(store.settings.scriptEnabled?"開場白已開返，逐句 tick 照舊":"開場白已熄，唔會再顯示");
-  }
-  else if(act==="win-pause")winPauseNow();
   else if(act==="win-continue")winContinue();
-  else if(act==="pause-session")pauseSession();
-  else if(act==="resume-session")resumeSession();
-  else if(act==="end-call")endSession();
-  else if(act==="new-round")startNewRound();
   else if(act==="pick-lead")pickLead(id);
   else if(act==="pend-check"){if(el.checked)selectedPend[id]=true;else delete selectedPend[id];render()}
   else if(act==="pend-select-all"){pending().forEach(function(l){selectedPend[l.id]=true});render()}
@@ -1702,69 +1492,25 @@ document.addEventListener("click",function(e){
     if(sel.length){var base=Math.min.apply(null,pending().map(function(l){return l.position}));
       sel.forEach(function(l,i){l.position=base-(sel.length-i)});
       selectedPend={};save();render();toast("已將 "+sel.length+" 個置頂")}}
-  else if(act==="move-up")moveLead(id,-1);
-  else if(act==="move-down")moveLead(id,1);
-  else if(act==="mark-followed"){
-    var fl=store.leads.filter(function(x){return x.id===id})[0];
-    if(fl){fl.followed=!fl.followed;save();render();toast(fl.followed?"已標記已跟進："+(fl.name||fl.phone):"已取消已跟進")}
-  }
   else if(act==="follow-call"){
     var fc=store.leads.filter(function(x){return x.id===id})[0];
     if(fc)toast("模擬打返俾 "+(fc.name||fc.phone)+"（Demo，唔會真打）");
   }
   else if(act==="go-import"){view="import";render()}
   else if(act==="go-report"){view="report";render()}
-  else if(act==="go-settings"){view="settings";render()}
   else if(act==="start-demo")startDemo();
   else if(act==="exit-demo")exitDemo();
   else if(act==="call-out"){autoDial=null}
   else if(act==="sim-call"){autoDial=null;simCalling=true;render();toast("模擬撥號中…（Demo，唔會真打）")}
-  else if(act==="ring-noanswer"){
-    var rl2=ringLead();
-    if(rl2&&current()&&current().id===rl2.id)recordOutcome("noanswer");
-    else render();
-  }
-  else if(act==="ring-answered"||act==="answered")openAnswered();
   else if(act==="reload-update"){
     save(); /* 登入資料/名單/設定喺 localStorage，reload 唔會唔見 */
     location.href=location.pathname+"?v="+Date.now();
   }
-  else if(act==="script-open"){scriptOpen=true;render()}
-  else if(act==="script-close"){render()}
-  else if(act==="answered-back"){render();toast("返去撥號畫面，未記錄結果")}
-  else if(act==="script-tick"){
-    var tl=current();if(tl){
-      ensureTicks(tl);
-      var ti=+el.getAttribute("data-i");
-      if(scriptTickState.done[ti])delete scriptTickState.done[ti];
-      else scriptTickState.done[ti]=true;
-      var sc=document.getElementById("answered-script"),st=sc?sc.scrollTop:0,wy=window.scrollY;
-      render();
-      var sc2=document.getElementById("answered-script");if(sc2)sc2.scrollTop=st;
-      if(!sc2)window.scrollTo(0,wy);
-    }
-  }
-  else if(act==="redial"){
-    var rl3=ringLead()||current();
-    if(rl3){toast("重新致電："+(rl3.name?rl3.name+" ":"")+rl3.phone);dialNow(rl3,false)}
-  }
-  else if(act==="ring-off"){
-    store.settings.ring.enabled=false;save();render();
-    toast("響鈴超時提示已關閉，設定入面可以開返");
-  }
-  else if(act==="ring-wait"){
-    if(store.ringing){store.ringing.startedAt=Date.now();save();ensureRingTimer();render();
-      toast("再等 "+(+ringCfg().seconds||15)+" 秒")}
-  }
   else if(act==="outcome")recordOutcome(el.getAttribute("data-v"));
-  else if(act==="cb")setCallback(+el.getAttribute("data-d"));
   else if(act==="cb-pick"){
     var dv=document.getElementById("cb-date").value,tv=document.getElementById("cb-time").value;
     if(!dv||!tv){toast("請先揀回電日期時間");return}
     setCallback(0,dv+"T"+tv);
-  }
-  else if(act==="skip"){
-    var lead=current();if(lead){autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
   }
   else if(act==="show-info"){
     showInfo=!showInfo;render();
@@ -1784,17 +1530,9 @@ document.addEventListener("click",function(e){
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText(localNumber(c.phone),"號碼已複製（唔包區號）")}
-  else if(act==="dismiss-follow"){followUp=null;render()}
-  else if(act==="line-copy"){
-    var l=store.leads.filter(function(x){return x.id===id})[0];
-    if(l)copyText(fill(store.settings.msg,l.name),"跟進訊息已複製，去 LINE 貼上就得");
-  }
   else if(act==="queue-cb"){delete selectedDone[id];queueCallback(id)}
   else if(act==="order-sort"){orderSort=el.getAttribute("data-v");render()}
   else if(act==="done-check"){if(selectedDone[id])delete selectedDone[id];else selectedDone[id]=true;render()}
-  else if(act==="done-select-all"){
-    var rv=(document.getElementById("done-select-result")||{}).value||"";
-    doneLeads().forEach(function(l){if(l.outcome!=="win"&&(!rv||l.outcome===rv))selectedDone[l.id]=true});render()}
   else if(act==="done-clear"){selectedDone={};render()}
   else if(act==="done-queue-selected"){
     var sel=doneLeads().filter(function(l){return l.outcome!=="win"&&selectedDone[l.id]});
@@ -1805,24 +1543,8 @@ document.addEventListener("click",function(e){
     if(!sel.length){toast("未剔選任何電話");return}
     var p2=pending(),minPos=p2.length?Math.min.apply(null,p2.map(function(l){return l.position})):1;
     sel.forEach(function(l,i){l.position=minPos-sel.length+i;l.outcome="";l.callback=""});
-    selectedDone={};autoDial=null;store.winHold=null;
-    store.ended=false;store.paused=false;simCalling=false;save();
+    selectedDone={};autoDial=null;store.winHold=null;simCalling=false;save();
     view="dial";render();toast("已排隊頭："+sel.length+" 個");
-  }
-  else if(act==="dismiss-retry"){retryLead=null;render()}
-  else if(act==="retry-tail"||act==="retry-cb"){
-    var rl=retryLead;retryLead=null;
-    if(rl){
-      if(act==="retry-tail"){rl.outcome="";rl.callback="";rl.calledAt="";rl.position=maxPos()+1;lastDone=null;
-        resyncLead(rl);render();toast("已回收到隊尾："+(rl.name||rl.phone))}
-      else{rl.outcome="followup";rl.callback=addDays(1);lastDone=null;
-        resyncLead(rl);render();toast("已排聽日回電："+(rl.name||rl.phone))}
-    }
-  }
-  else if(act==="recycle-lead"){
-    var rc=store.leads.filter(function(l){return l.id===id})[0];
-    if(rc){rc.outcome="";rc.callback="";rc.calledAt="";rc.position=maxPos()+1;
-      resyncLead(rc);render();toast("已回收到隊尾："+(rc.name||rc.phone))}
   }
   else if(act==="sync-all")syncAll();
   else if(act==="pick-sheet")pickSheet();
@@ -1867,31 +1589,22 @@ document.addEventListener("click",function(e){
     store.demo=false;
     var res=addLeads(built2.list,act==="import-append");
     importRows=[];importMapping=null;importSource="";
-    importDone={added:res.added,detail:[effStartRow(importHeaderRow,importStartRow)>1?"由第 "+effStartRow(importHeaderRow,importStartRow)+" 行開始":"",built2.skippedDone?"跳過已有結果 "+built2.skippedDone+" 個":"",res.dup?"重複跳過 "+res.dup+" 個":"",res.hist?"之前打過跳過 "+res.hist+" 個":""].filter(Boolean).join("，")};
+    importDone={added:res.added,detail:[effStartRow(importHeaderRow,importStartRow)>1?"由第 "+effStartRow(importHeaderRow,importStartRow)+" 行開始":"",res.dup?"重複跳過 "+res.dup+" 個":""].filter(Boolean).join("，")};
     view="import";render();window.scrollTo(0,0);
-  }
-  else if(act==="del-lead"){
-    store.leads=store.leads.filter(function(l){return l.id!==id});save();render();
   }
   else if(act==="copy-report")copyText(reportText(),"報告已複製");
   else if(act==="export-csv"){exportCsv();toast("CSV 已匯出")}
-  else if(act==="save-google"){
-    store.google.clientId=document.getElementById("g-client").value.trim();
-    store.google.apiKey=document.getElementById("g-key").value.trim();
-    store.google.appId=document.getElementById("g-app").value.trim();
-    save();render();toast(gConfigured()?"管理員設定已儲存，去「名單」登入試吓":"已儲存（仲有欄位未填）");
-  }
   else if(act==="ask-confirm"){confirmKey=el.getAttribute("data-k");render()}
-  else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";followUp=null;retryLead=null;lastDone=null;confirmKey="";autoDial=null;simCalling=false;store.winHold=null;store.paused=false;store.ended=false;store.counters={calls:0,wins:0};store.breakUntil=0;store.breakDone=false;save();render();toast("名單已清除")}
+  else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";lastDone=null;confirmKey="";autoDial=null;simCalling=false;store.winHold=null;store.counters={calls:0,wins:0};save();render();toast("名單已清除")}
   else if(act==="clear-history"){store.history={};confirmKey="";save();render();toast("打過嘅號碼記錄已清除")}
   else if(act==="clear-all"){
-    store=emptyStore();gToken="";gTabs=[];gHeaders=[];gRows=[];gMsg="";importRows=[];importMapping=null;importSource="";followUp=null;retryLead=null;lastDone=null;confirmKey="";
+    store=emptyStore();gToken="";gTabs=[];gHeaders=[];gRows=[];gMsg="";importRows=[];importMapping=null;importSource="";lastDone=null;confirmKey="";
     save();view="dial";render();toast("全部本機資料已清除");
   }
 });
 document.addEventListener("input",function(e){
   var id=e.target.id;
-  if(id==="note"||id==="note-answered")noteDraft=e.target.value;
+  if(id==="note")noteDraft=e.target.value;
   else if(id==="import-text")importDraft=e.target.value;
   else if(id==="order-search"){orderSearchDraft=e.target.value;
     var pos2=e.target.selectionStart;render();
@@ -1899,28 +1612,6 @@ document.addEventListener("input",function(e){
   else if(id==="done-search"){doneSearchDraft=e.target.value;
     var pos3=e.target.selectionStart;render();
     var s3=document.getElementById("done-search");if(s3){s3.focus();try{s3.setSelectionRange(pos3,pos3)}catch(err){}}}
-  else if(id==="search"){searchDraft=e.target.value;
-    var pos=e.target.selectionStart;render();
-    var s=document.getElementById("search");if(s){s.focus();try{s.setSelectionRange(pos,pos)}catch(err){}}}
-  else if(id==="set-script"){store.settings.script=e.target.value;scriptUseArr();save();
-    var p=document.getElementById("script-preview");if(p)p.textContent=scriptPreviewText();
-    var sul=document.getElementById("script-use-list");if(sul)sul.innerHTML=scriptUseListHtml()}
-  else if(id==="set-msg"){store.settings.msg=e.target.value;save();
-    var p2=document.getElementById("msg-preview");if(p2)p2.textContent=fill(e.target.value,"陳先生")}
-  else if(id==="set-cc"){store.settings.cc=e.target.value.trim();save()}
-  else if(id==="set-ring-seconds"){
-    var rv=Math.round(+e.target.value);
-    if(rv>=5){store.settings.ring.seconds=Math.min(60,rv);save()}
-  }
-  else if(id==="set-break-calls"||id==="set-break-wins"||id==="set-break-mins"){
-    var bv=Math.round(+e.target.value);
-    if(bv>=1){
-      if(id==="set-break-calls")store.settings.break.callEvery=Math.min(10000,bv);
-      else if(id==="set-break-wins")store.settings.break.winEvery=Math.min(1000,bv);
-      else store.settings.break.minutes=Math.min(120,bv);
-      save();
-    }
-  }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-name")){
     var nd=outcomeDefs().filter(function(o){return o.id===e.target.getAttribute("data-oc-name")})[0];
     if(nd){nd.name=e.target.value;save()}
@@ -1939,53 +1630,12 @@ document.addEventListener("change",function(e){
   var sid=e.target.getAttribute&&e.target.getAttribute("data-status-id");
   if(sid){changeStatus(sid,e.target.value);return}
   var id=e.target.id;
-  if(id==="auto-next"||id==="set-autonext"){
-    store.settings.autoNext=e.target.checked;save();render();
-    toast(e.target.checked?"🔁 自動撥打已開啟":"⏸ 自動撥打已關閉，㩒結果唔會自動打下一個");
-  }
-  else if(id==="set-pause-sec"){store.settings.pauseSec=Math.max(0,Math.min(10,+e.target.value||0));save();toast("停頓改為 "+store.settings.pauseSec+" 秒")}
-  else if(id==="set-break-enabled"){store.settings.break.enabled=e.target.checked;save();render();toast(e.target.checked?"自動 break 已開":"自動 break 已關")}
-  else if(id==="set-break-call-enabled"){store.settings.break.callEnabled=e.target.checked;save();render()}
-  else if(id==="set-break-win-enabled"){store.settings.break.winEnabled=e.target.checked;save();render()}
-  else if(id==="set-break-calls"){store.settings.break.callEvery=Math.max(1,Math.min(10000,Math.round(+e.target.value)||100));save();render();toast("每打 "+store.settings.break.callEvery+" 個 call break")}
-  else if(id==="set-break-wins"){store.settings.break.winEvery=Math.max(1,Math.min(1000,Math.round(+e.target.value)||10));save();render();toast("每上 "+store.settings.break.winEvery+" 個客 break")}
-  else if(id==="set-break-mins"){store.settings.break.minutes=Math.max(1,Math.min(120,Math.round(+e.target.value)||5));save();render();toast("Break "+store.settings.break.minutes+" 分鐘")}
-  else if(id==="set-ring-enabled"){store.settings.ring.enabled=e.target.checked;if(!e.target.checked)save();render();toast(e.target.checked?"響鈴超時提示已開":"響鈴超時提示已關")}
-  else if(id==="set-ring-seconds"){store.settings.ring.seconds=Math.max(5,Math.min(60,Math.round(+e.target.value)||15));save();render();toast("響鈴 "+store.settings.ring.seconds+" 秒冇人聽就提示")}
-  else if(e.target.getAttribute&&e.target.getAttribute("data-oc-name")){
+  if(e.target.getAttribute&&e.target.getAttribute("data-oc-name")){
     var nd2=outcomeDefs().filter(function(o){return o.id===e.target.getAttribute("data-oc-name")})[0];
     if(nd2){nd2.name=e.target.value.trim()||DEF_OUTCOMES.filter(function(d){return d.id===nd2.id})[0].name;save();render();toast("結果名稱已改為「"+nd2.name+"」")}
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-color")){save();render()}
-  else if(id==="set-script-enabled"){
-    store.settings.scriptEnabled=e.target.checked;save();
-    var wy4=window.scrollY;render();window.scrollTo(0,wy4);
-    toast(e.target.checked?"開場白已開返":"開場白已熄，撥號同接通版面都唔顯示");
-  }
-  else if(id==="set-win-pause"){
-    store.settings.winPause=e.target.checked;save();
-    var wy5=window.scrollTo?window.scrollY:0;render();window.scrollTo(0,wy5);
-    toast(e.target.checked?"上客後會停低等你揀暫停／繼續":"上客後照停頓倒數自動打下一個");
-  }
-  else if(id==="set-script-tick"){
-    store.settings.scriptTick=e.target.checked;save();
-    var wy2=window.scrollY;render();window.scrollTo(0,wy2);
-    toast(e.target.checked?"開場白 tick 模式已開：逐句 tick":"開場白 tick 模式已關：成段顯示");
-  }
-  else if(e.target.getAttribute&&e.target.getAttribute("data-script-use")!=null){
-    var sui=+e.target.getAttribute("data-script-use"),sua=scriptUseArr();
-    sua[sui]=e.target.checked;save();
-    var row=e.target.closest(".script-use-row");
-    if(row)row.classList.toggle("off",!e.target.checked);
-    var sp=document.getElementById("script-preview");if(sp)sp.textContent=scriptPreviewText();
-    toast(e.target.checked?"呢句開場白會顯示":"呢句開場白唔會顯示");
-  }
-  else if(id==="skip-history"||id==="set-skip-history"){store.settings.skipHistory=e.target.checked;save()}
-  else if(id==="set-cc-select"){if(e.target.value!=="custom"){store.settings.cc=e.target.value;save();render();toast("預設區號改為 "+e.target.value)}else{store.settings.cc="";save();render()}}
-    else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
-    else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返 SIMPlus 預設通話 tel:")}
-  else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返 SIMPlus 預設通話 tel:")}
-  else if(id==="skip-done"||id==="set-skip-done"){store.settings.skipDone=e.target.checked;save()}
+  else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
     gBusy=true;gSetMsg("讀取分頁中…");render();
@@ -2072,7 +1722,7 @@ document.addEventListener("pointercancel",function(){
 });
 /* ---------- 左右滑動切換版面 ---------- */
 var touchStart=null;
-document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle,.answered-overlay,.ring-overlay")){touchStart=null;return}
+document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle")){touchStart=null;return}
   var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};
 },{passive:true});
 document.addEventListener("touchend",function(e){
@@ -2084,15 +1734,8 @@ document.addEventListener("touchend",function(e){
   var idx=order.indexOf(view);if(idx<0)return;
   var next=dx<0?idx+1:idx-1;if(next<0||next>=order.length)return;
   suppressClickUntil=Date.now()+400;
-  if(countdown){autoDial=null;store.paused=true;save();toast("已暫停自動撥號，返撥號頁㩒「繼續打」恢復")}
   view=order[next];confirmKey="";render();window.scrollTo(0,0);
 },{passive:true});
-document.addEventListener("visibilitychange",function(){
-  if(document.hidden||!store.ringing)return;
-  if(!ringLead()||store.paused||store.ended||store.breakUntil||store.breakDone){return}
-  ensureRingTimer();
-  if(view==="dial")render();
-});
 if(location.hash.indexOf("access_token=")>=0){
   var hp=new URLSearchParams(location.hash.slice(1));
   if(hp.get("access_token")){
