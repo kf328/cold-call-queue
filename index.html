@@ -810,7 +810,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797320385";
+var APP_VERSION="1797320651";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1217,13 +1217,6 @@ function dialHtml(){
       +'</section>'
       ;
   }
-  if(showInfo&&lead){
-    var cells=lead.cells||[],heads=lead.headers||[];
-    h+='<div class="script-pop" data-act="hide-info"><div class="script-pop-box"><h2>'+esc(lead.name||"資料")+'</h2>'
-      +(cells.length?cells.map(function(c,i){return'<p class="mini" style="font-size:15px"><b>'+esc(heads[i]||(String.fromCharCode(65+i)+" 欄"))+'：</b>'+esc(c||"—")+'</p>'}).join("")
-        :'<p class="mini">讀取 Sheets 資料中…</p>')
-      +'<button class="btn pri block" data-act="hide-info">關閉</button></div></div>';
-  }
   if(winHoldLead())return bannersHtml()+winHoldHtml();
   if(!lead){
     var td=todayDone();
@@ -1243,6 +1236,9 @@ function dialHtml(){
     +'<div><span class="compact-name">'+esc(lead.name||"（冇稱呼）")+'</span> '
     +'<span class="compact-phone">'+esc(lead.phone)+'</span></div>'
     +'<button class="btn ghost" data-act="show-info" style="flex:none">資料</button>'
+    +(showInfo?'<div style="flex-basis:100%;background:var(--bg);border-radius:12px;padding:10px 12px;max-height:180px;overflow:auto">'
+      +((lead.cells||[]).length?lead.cells.map(function(c,i){return'<p class="mini" style="font-size:15px;margin:4px 0"><b>'+esc((lead.headers||[])[i]||(String.fromCharCode(65+i)+" 欄"))+'：</b>'+esc(c||"—")+'</p>'}).join("")
+        :'<p class="mini">讀取 Sheets 資料中…</p>')+'</div>':"")
     +'</div>'
     +(lead.callback||lead.note?'<p class="mini" style="margin:4px 0 0">'
       +(lead.callback?'回電 '+esc(lead.callback.slice(0,16).replace("T"," "))+' ':'')
@@ -1768,7 +1764,7 @@ document.addEventListener("click",function(e){
     var lead=current();if(lead){autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
   }
   else if(act==="show-info"){
-    showInfo=true;render();
+    showInfo=!showInfo;render();
     var l=current();
     if(l&&!l.cells&&l.spreadsheetId&&l.rowIndex&&!store.demo){
       gEnsure().then(function(){
@@ -2112,7 +2108,7 @@ try{var lv=localStorage.getItem("ccq-version");if(lv&&lv!==APP_VERSION)toast("�
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
   var slot=document.getElementById("sync-slot");
   if(slot&&pendingSince&&Date.now()-pendingSince>=5000&&!slot.querySelector(".banner.sync"))slot.innerHTML=syncBannerInner()},1000);
-setInterval(function(){
+function checkUpdate(){
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VERSION="([0-9]+)"/);
     if(m&&m[1]!==APP_VERSION&&!document.getElementById("update-banner")){
@@ -2123,8 +2119,9 @@ setInterval(function(){
       document.body.appendChild(d);
     }
   }).catch(function(){});
-},600000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid()){syncNextAt=0;syncAll(true)}});
+}
+checkUpdate();setInterval(checkUpdate,600000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){checkUpdate();if(!store.demo&&pendingSync().length&&gValid()){syncNextAt=0;syncAll(true)}}});
 </script>
 </body>
 </html>
