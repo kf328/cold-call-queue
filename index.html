@@ -808,7 +808,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797319813";
+var APP_VERSION="1797319881";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1219,7 +1219,7 @@ function dialHtml(){
     var cells=lead.cells||[],heads=lead.headers||[];
     h+='<div class="script-pop" data-act="hide-info"><div class="script-pop-box"><h2>'+esc(lead.name||"資料")+'</h2>'
       +(cells.length?cells.map(function(c,i){return'<p class="mini" style="font-size:15px"><b>'+esc(heads[i]||(String.fromCharCode(65+i)+" 欄"))+'：</b>'+esc(c||"—")+'</p>'}).join("")
-        :'<p class="mini">呢個客未有儲存 Sheets 資料，重新匯入名單就會有。</p>')
+        :'<p class="mini">讀取 Sheets 資料中…</p>')
       +'<button class="btn pri block" data-act="hide-info">關閉</button></div></div>';
   }
   if(winHoldLead())return bannersHtml()+winHoldHtml();
@@ -1765,7 +1765,20 @@ document.addEventListener("click",function(e){
   else if(act==="skip"){
     var lead=current();if(lead){autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
   }
-  else if(act==="show-info"){showInfo=true;render()}
+  else if(act==="show-info"){
+    showInfo=true;render();
+    var l=current();
+    if(l&&!l.cells&&l.spreadsheetId&&l.rowIndex&&!store.demo){
+      gEnsure().then(function(){
+        return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(l.spreadsheetId)+"/values/"+encodeURIComponent(rangeOf(l.sheetTitle||store.google.sheetTitle,"A1:Z"+l.rowIndex)));
+      }).then(function(data){
+        var rows=data.values||[];
+        l.cells=(rows[l.rowIndex-1]||[]).map(function(c){return String(c==null?"":c)});
+        l.headers=(rows[0]||[]).map(function(c){return String(c==null?"":c)});
+        save();render();
+      }).catch(function(){});
+    }
+  }
   else if(act==="hide-info"){showInfo=false;render()}
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
