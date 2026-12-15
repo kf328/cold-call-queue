@@ -810,7 +810,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797320120";
+var APP_VERSION="1797320275";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1586,8 +1586,8 @@ function ringLead(){return null}
 function pauseSession(){}function resumeSession(){}function endSession(){}function startNewRound(){}
 function winPauseNow(){}function openAnswered(){}function moveLead(){}
 function render(){
-  document.body.style.overflow=(["dial","report","settings"].indexOf(view)>=0)?"hidden":"";
-  document.documentElement.style.overflow=(["dial","report","settings"].indexOf(view)>=0)?"hidden":"";
+  document.body.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
+  document.documentElement.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   var chip=document.getElementById("g-chip");
   var edb=document.getElementById("exit-demo-btn");if(edb)edb.style.display=store.demo?"":"none";
   if(store.demo){chip.textContent="Demo 模式";chip.className="chip off"}
