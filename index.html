@@ -673,12 +673,7 @@ function countCall(outcome,leadId){
 }
 function callUrl(phone){
   var n=dialNumber(phone);
-  if(store.settings.callApp==="webex"){
-    var em=String(store.settings.webexEmail||"").trim();
-    if(em)return "webexauth://login?email="+encodeURIComponent(em)+"&telephone="+encodeURIComponent(n)
-      +"&x-success="+encodeURIComponent(location.origin+location.pathname);
-    return "webextel://"+n;
-  }
+  if(store.settings.callApp==="webex")return "webextel://"+n;
   var t=String(store.settings.callLink||"").trim();
   if(!t)return "tel:"+n;
   if(t.indexOf("{號碼}")>=0)return t.split("{號碼}").join(n);
@@ -1530,7 +1525,7 @@ function settingsHtml(){
     +'<option value="simplus"'+(store.settings.callApp!=="webex"?" selected":"")+'>SIMPlus（預設通話 App）</option>'
     +'<option value="webex"'+(store.settings.callApp==="webex"?" selected":"")+'>Webex（webextel 直接開 Webex 撥號）</option>'
     +'</select>'
-    +'<label class="f" for="set-webex-email">Webex 登入電郵（填咗先做到收線自動返排隊器）</label>'
+    +'<label class="f" for="set-webex-email">Webex 登入電郵</label>'
     +'<input id="set-webex-email" type="email" placeholder="you@company.com" value="'+esc(store.settings.webexEmail||"")+'">'
     +'</section>'
     +'<section class="card"><h2>Set up 教學</h2>'
