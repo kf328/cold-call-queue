@@ -1057,7 +1057,7 @@ function highlightRow(lead){
     return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",
       {method:"POST",body:JSON.stringify({requests:[{repeatCell:{
         range:{sheetId:sheetId,startRowIndex:lead.rowIndex-1,endRowIndex:lead.rowIndex,
-          startColumnIndex:0,endColumnIndex:lastCol},
+          startColumnIndex:0},
         cell:{userEnteredFormat:{backgroundColor:color}},
         fields:"userEnteredFormat.backgroundColor"}}]})});
   });
