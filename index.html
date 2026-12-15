@@ -1053,7 +1053,6 @@ function highlightRow(lead){
   return resolveSheetId(lead).then(function(sheetId){
     if(sheetId==null)throw new Error("搵唔到分頁 ID，無法 highlight");
     var m=leadMapping(lead);
-    var lastCol=Math.max(lead.sheetWidth||0,rowsWidth([],m),1);
     var hex=outcomeColor(lead.outcome);
     var color=hex?hexRgb(hex):{red:1,green:1,blue:1};
     return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",
@@ -1086,14 +1085,19 @@ function syncLeadNow(lead){
   .then(function(){lead.pendingSync=false;save();return true})
   .catch(function(e){lead.pendingSync=true;save();gSetMsg("同步失敗："+e.message,"err");return false});
 }
+var syncFailStreak=0,syncNextAt=0;
 function syncAll(quiet){
   var list=pendingSync();
-  if(!list.length){if(!quiet)toast("冇待同步嘅記錄");return}
+  if(!list.length){syncFailStreak=0;syncNextAt=0;if(!quiet)toast("冇待同步嘅記錄");return}
   if(gBusy)return;
+  if(quiet&&Date.now()<syncNextAt)return;
   gBusy=true;if(!quiet)render();
   var chain=Promise.resolve(),ok=0;
   list.forEach(function(lead){chain=chain.then(function(){return syncLead(lead).then(function(s){if(s)ok++})})});
-  chain.then(function(){gBusy=false;render();
+  chain.then(function(){gBusy=false;
+    if(ok===list.length){syncFailStreak=0;syncNextAt=0}
+    else{syncFailStreak++;syncNextAt=Date.now()+Math.min(15000,1000*Math.pow(2,syncFailStreak-1))}
+    if(ok>0||!quiet)render();
     if(!quiet)toast(ok===list.length?"全部同步去 Sheets 完成（"+ok+" 筆）":"同步咗 "+ok+"/"+list.length+" 筆，其餘保留待同步")});
 }
 function gLogout(){
@@ -2057,7 +2061,7 @@ if(location.hash.indexOf("access_token=")>=0){
 }
 render();
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true)},1000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid())syncAll(true)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid()){syncNextAt=0;syncAll(true)}});
 </script>
 </body>
 </html>
