@@ -795,7 +795,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797310484";
+var APP_VERSION="1797310598";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1138,15 +1138,6 @@ function retryHtml(){
     +'<button class="btn blue" data-act="retry-cb">聽日回電（'+esc(outcomeName("followup"))+'）</button>'
     +'<button class="btn ghost" data-act="dismiss-retry" style="flex:0 0 auto">唔使</button></div></section>';
 }
-function callbackBoxHtml(){
-  var due=dueCallbacks();if(!due.length)return"";
-  var h='<section class="card"><h2>到期回電（'+due.length+' 個）</h2>';
-  due.slice(0,10).forEach(function(l){
-    h+='<div class="lead-row"><div><div class="nm">'+esc(l.name||"（冇稱呼）")+'</div><div class="ph">'+esc(l.phone)+' · 回電 '+esc(l.callback.slice(0,16).replace("T"," "))+'</div></div>'
-      +'<button class="btn" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:10px 14px">放入隊頭</button></div>';
-  });
-  return h+"</section>";
-}
 function winHoldHtml(){
   var l=winHoldLead();if(!l)return"";
   var paused=!!store.winHold.paused;
@@ -1188,7 +1179,7 @@ function cbTimeOpts(){
   return out;
 }
 function dialHtml(){
-  var h=bannersHtml()+followHtml()+retryHtml()+callbackBoxHtml();
+  var h=bannersHtml()+followHtml()+retryHtml()+"";
   var lead=current(),total=store.leads.length,done=doneLeads().length;
   if(!total){
     return h+'<section class="card hero"><h2>貼上名單，<br>一㩒打一個。</h2>'
@@ -1498,7 +1489,7 @@ function reportHtml(){
     +'<div class="row" style="margin-top:16px"><button class="btn pri" data-act="copy-report">複製報告</button>'
     +'<button class="btn" data-act="export-csv">匯出 CSV</button></div>'
     +(pendingSync().length?'<button class="btn blue block" data-act="sync-all" style="margin-top:10px">同步 '+pendingSync().length+' 筆去 Sheets</button>':"")
-    +'</section>'+callbackBoxHtml();
+    +'</section>'+"";
   return h;
 }
 function confirmBtn(key,label,act){
