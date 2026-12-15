@@ -796,7 +796,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797311135";
+var APP_VERSION="1797311188";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1159,7 +1159,7 @@ function winHoldHtml(){
     +'<div class="win-actions">'
     +'<button class="btn pri" data-act="win-continue">▶ 繼續打下一個</button>'
     +'</div>'
-    +(lastDone?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="undo">復原上一筆</button></div>':"")
+    +(lastDone?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="undo">↩️</button></div>':"")
     +'</section>';
 }
 function cbDateOpts(){
@@ -1220,9 +1220,9 @@ function dialHtml(){
   h+='<div class="outcomes">'+outcomeDefs().map(function(o,i){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
-    +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
+    +'<button class="btn ghost" data-act="copy-num">📋</button>'
     +'<button class="btn" data-act="pause-after" style="background:'+(pauseAfterCall?"#4A86E8":"#BDD7F2")+';color:#111">'+(pauseAfterCall?'<span style="color:#00a651;font-weight:900">✓</span> ⏸':'⏸')+'</button>'
-    +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")
+    +(lastDone?'<button class="btn ghost" data-act="undo">↩️</button>':"")
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
     +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
@@ -1732,7 +1732,7 @@ document.addEventListener("click",function(e){
   }
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
-  else if(act==="copy-num"){var c=current();if(c)copyText(dialNumber(c.phone),"號碼已複製")}
+  else if(act==="copy-num"){var c=current();if(c)copyText(digits(c.phone),"號碼已複製（唔包區號）")}
   else if(act==="dismiss-follow"){followUp=null;render()}
   else if(act==="line-copy"){
     var l=store.leads.filter(function(x){return x.id===id})[0];
