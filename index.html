@@ -673,7 +673,12 @@ function countCall(outcome,leadId){
 }
 function callUrl(phone){
   var n=dialNumber(phone);
-  if(store.settings.callApp==="webex")return "webextel://"+n;
+  if(store.settings.callApp==="webex"){
+    var em=String(store.settings.webexEmail||"").trim();
+    if(em)return "webexauth://login?email="+encodeURIComponent(em)+"&telephone="+encodeURIComponent(n)
+      +"&x-success="+encodeURIComponent(location.origin+location.pathname);
+    return "webextel://"+n;
+  }
   var t=String(store.settings.callLink||"").trim();
   if(!t)return "tel:"+n;
   if(t.indexOf("{號碼}")>=0)return t.split("{號碼}").join(n);
@@ -1524,7 +1529,10 @@ function settingsHtml(){
     +'<select id="set-call-app">'
     +'<option value="simplus"'+(store.settings.callApp!=="webex"?" selected":"")+'>SIMPlus（預設通話 App）</option>'
     +'<option value="webex"'+(store.settings.callApp==="webex"?" selected":"")+'>Webex（webextel 直接開 Webex 撥號）</option>'
-    +'</select></section>'
+    +'</select>'
+    +'<label class="f" for="set-webex-email">Webex 登入電郵（填咗先做到收線自動返排隊器）</label>'
+    +'<input id="set-webex-email" type="email" placeholder="you@company.com" value="'+esc(store.settings.webexEmail||"")+'">'
+    +'</section>'
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
@@ -1932,6 +1940,7 @@ document.addEventListener("change",function(e){
   else if(id==="skip-history"||id==="set-skip-history"){store.settings.skipHistory=e.target.checked;save()}
   else if(id==="set-cc-select"){if(e.target.value!=="custom"){store.settings.cc=e.target.value;save();render();toast("預設區號改為 "+e.target.value)}else{store.settings.cc="";save();render()}}
     else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
+    else if(id==="set-webex-email"){store.settings.webexEmail=e.target.value.trim();save();toast(store.settings.webexEmail?"Webex 電郵已儲存，收線會自動返嚟":"已清除 Webex 電郵")}
     else if(id==="set-call-preset"){store.settings.callLink=e.target.value;save();render();toast(e.target.value?"撥號 link 已改，㩒「試開」試吓開唔開到 SIMPlus":"已用返 SIMPlus 預設通話 tel:")}
   else if(id==="set-call-link"){store.settings.callLink=e.target.value.trim();save();render();toast(store.settings.callLink?"自訂撥號 link 已儲存":"已用返 SIMPlus 預設通話 tel:")}
   else if(id==="skip-done"||id==="set-skip-done"){store.settings.skipDone=e.target.checked;save()}
