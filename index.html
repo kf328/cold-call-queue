@@ -795,6 +795,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
+var APP_VERSION="1797306820";
 var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -2061,6 +2062,18 @@ if(location.hash.indexOf("access_token=")>=0){
 }
 render();
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true)},1000);
+setInterval(function(){
+  fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/APP_VERSION="([0-9]+)"/);
+    if(m&&m[1]!==APP_VERSION&&!document.getElementById("update-banner")){
+      var d=document.createElement("div");d.id="update-banner";
+      d.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;z-index:99;background:#111;color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;cursor:pointer";
+      d.textContent="有新版本可用，㩒呢度更新";
+      d.onclick=function(){save();location.href=location.pathname+"?v="+Date.now()};
+      document.body.appendChild(d);
+    }
+  }).catch(function(){});
+},60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid()){syncNextAt=0;syncAll(true)}});
 </script>
 </body>
