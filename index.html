@@ -613,6 +613,8 @@ function setupImportPreview(text,source){
 }
 function addLeads(list,append){
   var seen={},skippedDup=0,skippedHist=0;
+  var keepDone=append?[]:store.leads.filter(function(l){return l.outcome});
+  keepDone.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   var fresh=[];
   list.forEach(function(it){
@@ -627,7 +629,7 @@ function addLeads(list,append){
     rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",spreadsheetName:it.spreadsheetName||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
-  store.leads=append?store.leads.concat(leads):leads;
+  store.leads=append?store.leads.concat(leads):keepDone.concat(leads);
   followUp=null;retryLead=null;lastDone=null;noteDraft="";store.winHold=null;store.paused=false;store.ended=false;save();
   return{added:leads.length,dup:skippedDup,hist:skippedHist};
 }
@@ -808,7 +810,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797319881";
+var APP_VERSION="1797320120";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -2104,6 +2106,7 @@ if(location.hash.indexOf("access_token=")>=0){
     view="import";
   }
 }
+store.leads=store.leads.filter(function(l){return!l.outcome||(l.calledAt||"").slice(0,10)===todayStr()||l.outcome==="win"||l.outcome==="followup"});
 render();
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
   var slot=document.getElementById("sync-slot");
@@ -2113,13 +2116,13 @@ setInterval(function(){
     var m=t.match(/APP_VERSION="([0-9]+)"/);
     if(m&&m[1]!==APP_VERSION&&!document.getElementById("update-banner")){
       var d=document.createElement("div");d.id="update-banner";
-      d.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;z-index:99;background:#111;color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;cursor:pointer";
+      d.style.cssText="position:fixed;left:12px;right:12px;bottom:150px;z-index:99;background:#111;color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;cursor:pointer";
       d.textContent="有新版本可用，㩒呢度更新";
       d.onclick=function(){save();location.href=location.pathname+"?v="+Date.now()};
       document.body.appendChild(d);
     }
   }).catch(function(){});
-},60000);
+},600000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid()){syncNextAt=0;syncAll(true)}});
 </script>
 </body>
