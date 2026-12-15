@@ -733,7 +733,7 @@ function recordOutcome(outcome){
   var lead=current();if(!lead)return;
   
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
-  countCall(outcome,lead.id);
+  countCall(outcome,lead.id);logDaily(outcome,1);
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
@@ -747,7 +747,7 @@ function setCallback(days,custom){
   
   var when=custom||addDays(days);
   lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
-  countCall("followup",lead.id);
+  countCall("followup",lead.id);logDaily("followup",1);
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
@@ -781,14 +781,19 @@ function queueCallback(id){
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
+function dailyLog(){store.dailyLog=store.dailyLog||{};var t=todayStr();store.dailyLog[t]=store.dailyLog[t]||{};return store.dailyLog[t]}
+function logDaily(outcome,delta){if(store.demo)return;var d=dailyLog();d[outcome]=Math.max(0,(d[outcome]||0)+delta)}
 function todayDone(){var t=todayStr();return doneLeads().filter(function(l){return(l.calledAt||"").slice(0,10)===t||(l.lastCall||"").slice(0,10)===t})}
+function dailyCounts(){var d=(store.dailyLog||{})[todayStr()]||{},td=todayDone();
+  var out={},total=0;outcomeDefs().forEach(function(o){out[o.id]=d[o.id]!=null?d[o.id]:(dc.counts[o.id]||0);total+=out[o.id]});
+  return{counts:out,total:total}}
 function reportText(){
-  var td=todayDone(),conn=td.filter(function(l){return["win","notinterested","followup","badclient"].indexOf(l.outcome)>=0}).length;
-  var hot=td.filter(function(l){return l.outcome==="win"}).length;
+  var dc=dailyCounts(),td={length:dc.total},conn=["win","notinterested","followup","badclient"].reduce(function(a,k){return a+(dc.counts[k]||0)},0);
+  var hot=dc.counts.win||0;
   var lines=["Cold Call 每日報告 "+todayStr(),"打咗："+td.length+" 個",
     "接通率："+(td.length?Math.round(conn/td.length*100):0)+"%（"+conn+"/"+td.length+"）",
     "上客率："+(td.length?Math.round(hot/td.length*100):0)+"%（"+hot+"/"+td.length+"）"];
-  outcomeDefs().forEach(function(o){lines.push(o.name+"："+td.filter(function(l){return l.outcome===o.id}).length)});
+  outcomeDefs().forEach(function(o){lines.push(o.name+"："+(dc.counts[o.id]||0))});
   lines.push("未打："+pending().length+" 個");
   return lines.join("\n");
 }
@@ -803,7 +808,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797318496";
+var APP_VERSION="1797319813";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1121,13 +1126,18 @@ var ICONS={
  follow:'<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.31 0-10 1.67-10 5v3h20v-3c0-3.33-6.69-5-10-5z"/></svg>',
  import:'<svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>',
  settings:'<svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.64l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94L14.4 2.9a.5.5 0 0 0-.5-.4h-3.84a.5.5 0 0 0-.47.4l-.36 2.42a7.1 7.1 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.84a.49.49 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.64l1.92 3.32c.14.24.42.34.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.42c.05.24.24.4.48.4h3.84c.24 0 .44-.16.47-.4l.36-2.42a7.1 7.1 0 0 0 1.62-.94l2.39.96c.22.1.45 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>'};
-var pendingSince=0,pendingCount=0;
-function syncBannerHtml(){
+var pendingSince=0;
+function syncBannerInner(){
   var ps=pendingSync();
-  if(!ps.length||store.demo){pendingSince=0;return view==="dial"?'<div style="height:52px;margin-top:12px"></div>':""}
-  if(!pendingSince||ps.length!==pendingCount){pendingSince=Date.now();pendingCount=ps.length}
-  if(Date.now()-pendingSince<5000)return view==="dial"?'<div style="height:52px;margin-top:12px"></div>':"";
-  return'<div class="banner sync" style="margin-top:12px">有 '+ps.length+' 筆結果未同步去 Sheets。 <button data-act="sync-all" style="font-weight:900;text-decoration:underline;color:inherit">'+(gBusy?"同步中…":"立即同步")+'</button></div>';
+  if(!ps.length||store.demo){pendingSince=0;return""}
+  if(!pendingSince)pendingSince=Date.now();
+  if(Date.now()-pendingSince<5000)return"";
+  return'<div class="banner sync" style="height:52px;margin:0;padding:0 12px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden">有 '+ps.length+' 筆未同步 Sheets <button data-act="sync-all" style="font-weight:900;text-decoration:underline;color:inherit;flex:none">'+(gBusy?"同步中…":"立即同步")+'</button></div>';
+}
+function syncBannerHtml(){
+  var inner=syncBannerInner();
+  if(view==="dial")return'<div id="sync-slot" style="height:52px;margin-top:12px">'+inner+'</div>';
+  return inner?'<div id="sync-slot" style="height:52px;margin-bottom:16px">'+inner+'</div>':"";
 }
 function bannersHtml(){
   var h="";
@@ -1502,14 +1512,15 @@ function importHtml(){
 }
 function reportHtml(){
   var td=todayDone();
-  var conn=td.filter(function(l){return["win","notinterested","followup","badclient"].indexOf(l.outcome)>=0}).length;
-  var hot=td.filter(function(l){return l.outcome==="win"}).length;
+  var dc=dailyCounts();td={length:dc.total};
+  var conn=["win","notinterested","followup","badclient"].reduce(function(a,k){return a+(dc.counts[k]||0)},0);
+  var hot=dc.counts.win||0;
   var h=bannersHtml()+'<section class="card"><h2>每日報告 · '+todayStr()+'</h2>'
     +'<div class="stats"><div class="stat"><b>'+td.length+'</b><span>今日打咗</span></div>'
     +'<div class="stat"><b>'+(td.length?Math.round(conn/td.length*100):0)+'%</b><span>接通率</span></div>'
     +'<div class="stat"><b>'+(td.length?Math.round(hot/td.length*100):0)+'%</b><span>上客率</span></div></div>'
     +'<table>'+outcomeDefs().map(function(o,i){
-        return'<tr><td><span class="sw" style="background:'+esc(o.color)+'"></span>'+(i+1)+' '+esc(o.name)+'</td><td>'+td.filter(function(l){return l.outcome===o.id}).length+'</td></tr>'}).join("")
+        return'<tr><td><span class="sw" style="background:'+esc(o.color)+'"></span>'+(i+1)+' '+esc(o.name)+'</td><td>'+(dc.counts[o.id]||0)+'</td></tr>'}).join("")
     +'<tr><td>未打（隊入面）</td><td>'+pending().length+'</td></tr>'
     +'<tr><td>到期回電</td><td>'+dueCallbacks().length+'</td></tr></table>'
     +'<div class="row" style="margin-top:16px"><button class="btn pri" data-act="copy-report">複製報告</button>'
@@ -2082,7 +2093,8 @@ if(location.hash.indexOf("access_token=")>=0){
 }
 render();
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
-  if(pendingSince&&Date.now()-pendingSince>=5000&&!document.querySelector(".banner.sync"))render()},1000);
+  var slot=document.getElementById("sync-slot");
+  if(slot&&pendingSince&&Date.now()-pendingSince>=5000&&!slot.querySelector(".banner.sync"))slot.innerHTML=syncBannerInner()},1000);
 setInterval(function(){
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VERSION="([0-9]+)"/);
