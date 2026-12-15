@@ -321,7 +321,7 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:f
     mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
 gToken=(store.google&&store.google.token)||"";gTokenExp=(store.google&&store.google.tokenExp)||0;
-if(store.google&&store.google.scopeV!==3){gToken="";gTokenExp=0;store.google.token="";store.google.tokenExp=0;store.google.scopeV=3;save()}
+if(store.google&&store.google.scopeV!==4){gToken="";gTokenExp=0;store.google.token="";store.google.tokenExp=0;store.google.scopeV=4;save()}
 if(!store.google.clientId)store.google.clientId="808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com";
 if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE";
 if(!store.google.appId)store.google.appId="808867226350";
@@ -795,8 +795,8 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797307163";
-var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
+var APP_VERSION="1797310484";
+var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
   var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("載入 Google 元件失敗，請檢查網絡"))};
@@ -1172,10 +1172,10 @@ function winHoldHtml(){
 }
 function cbDateOpts(){
   var out="",wd=["日","一","二","三","四","五","六"];
-  for(var i=1;i<=30;i++){
+  for(var i=0;i<=30;i++){
     var d=new Date();d.setDate(d.getDate()+i);
     var v=dateStr(d);
-    out+='<option value="'+v+'">'+(d.getMonth()+1)+'月'+d.getDate()+'號（星期'+wd[d.getDay()]+'）</option>';
+    out+='<option value="'+v+'">'+(i===0?'今日 ':'')+(d.getMonth()+1)+'月'+d.getDate()+'號（星期'+wd[d.getDay()]+'）</option>';
   }
   return out;
 }
@@ -1384,7 +1384,7 @@ function followPageHtml(){
 }
 function privacyCard(){
   return'<section class="card"><h2>私隱</h2><p class="privacy">名單、結果同設定全部只存喺你部機嘅瀏覽器（localStorage），唔會上傳去任何伺服器。'
-    +'Google 登入係你部機瀏覽器直接連 Google，只會存取你親手喺 Picker 揀嗰份 Sheets（drive.file 權限）。每個人用自己帳戶、自己名單，互不相干。清除瀏覽器資料就會清走本機記錄。</p></section>';
+    +'Google 登入係你部機瀏覽器直接連 Google：只用嚟列出你嘅 Sheets 檔案名俾你揀，同讀寫你揀嗰份 Sheets 寫返結果，唔會下載你 Drive 其他檔案。每個人用自己帳戶、自己名單，互不相干。清除瀏覽器資料就會清走本機記錄。</p></section>';
 }
 function currentMappingSummaryHtml(){
   var g=store.google;
