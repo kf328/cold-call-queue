@@ -796,7 +796,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797310987";
+var APP_VERSION="1797311135";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1221,7 +1221,7 @@ function dialHtml(){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
     +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
-    +'<button class="btn" data-act="pause-after" style="background:'+(pauseAfterCall?"#4A86E8":"#BDD7F2")+';color:#111">'+(pauseAfterCall?"✓ 打完呢 call 暫停":"打完呢 call 暫停休息")+'</button>'
+    +'<button class="btn" data-act="pause-after" style="background:'+(pauseAfterCall?"#4A86E8":"#BDD7F2")+';color:#111">'+(pauseAfterCall?'<span style="color:#00a651;font-weight:900">✓</span> ⏸':'⏸')+'</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
