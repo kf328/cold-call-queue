@@ -321,7 +321,7 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,paused:f
     mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
 gToken=(store.google&&store.google.token)||"";gTokenExp=(store.google&&store.google.tokenExp)||0;
-if(store.google&&store.google.scopeV!==2){gToken="";gTokenExp=0;store.google.token="";store.google.tokenExp=0;store.google.scopeV=2;save()}
+if(store.google&&store.google.scopeV!==3){gToken="";gTokenExp=0;store.google.token="";store.google.tokenExp=0;store.google.scopeV=3;save()}
 if(!store.google.clientId)store.google.clientId="808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com";
 if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE";
 if(!store.google.appId)store.google.appId="808867226350";
@@ -795,8 +795,8 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797306820";
-var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.email";
+var APP_VERSION="1797307163";
+var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
   var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("載入 Google 元件失敗，請檢查網絡"))};
@@ -1788,7 +1788,7 @@ document.addEventListener("click",function(e){
   else if(act==="fetch-tabs")fetchTabs();
   else if(act==="update-sheet"){
     gBusy=true;gSetMsg("更新 Sheets 名單中…");render();
-    gEnsure().then(function(){return fetchRows()}).then(function(){
+    gEnsure().then(function(){return store.google.sheetTitle?fetchRows():(fetchTabs(),Promise.reject(new Error("請先揀分頁再更新")))}).then(function(){
       gBusy=false;pullFromSheet(false);
     }).catch(function(err){gBusy=false;gSetMsg("更新失敗："+err.message,"err");render()});
   }
