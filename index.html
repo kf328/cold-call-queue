@@ -766,7 +766,8 @@ function undoLast(){
     if(lead.outcome==="win")store.counters.wins=Math.max(0,store.counters.wins-1);
     lastCountedId="";
   }
-  lead.outcome="";lead.callback="";lead.calledAt="";
+  if((lead.lastCall||"").slice(0,10)===todayStr())adjustDaily(lead.outcome,-1);
+  lead.outcome="";lead.callback="";lead.calledAt="";lead.lastCall="";
   lead.position=(pending().length?Math.min.apply(null,pending().map(function(l){return l.position})):1)-1;
   lastDone=null;followUp=null;retryLead=null;store.winHold=null;store.paused=false;
   resyncLead(lead);render();toast("已復原上一筆，重新排喺最前");
@@ -785,6 +786,7 @@ function queueCallback(id){
 /* ---------- 報告 ---------- */
 function dailyLog(){store.dailyLog=store.dailyLog||{};var t=todayStr();store.dailyLog[t]=store.dailyLog[t]||{};return store.dailyLog[t]}
 function logDaily(outcome,delta){if(store.demo)return;var d=dailyLog();d[outcome]=Math.max(0,(d[outcome]||0)+delta)}
+function adjustDaily(outcome,delta){if(store.demo||!outcome)return;var d=(store.dailyLog||{})[todayStr()];if(d&&d[outcome]!=null)d[outcome]=Math.max(0,d[outcome]+delta)}
 function todayDone(){var t=todayStr();return doneLeads().filter(function(l){return(l.calledAt||"").slice(0,10)===t||(l.lastCall||"").slice(0,10)===t})}
 function dailyCounts(){var d=(store.dailyLog||{})[todayStr()]||{},td=todayDone();
   var out={},total=0;outcomeDefs().forEach(function(o){out[o.id]=d[o.id]!=null?d[o.id]:td.filter(function(l){return l.outcome===o.id}).length;total+=out[o.id]});
@@ -810,7 +812,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797321185";
+var APP_VERSION="1797326420";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1358,6 +1360,7 @@ function statusSelectHtml(l){
 }
 function changeStatus(id,outcome){
   var l=store.leads.filter(function(x){return x.id===id})[0];if(!l||l.outcome===outcome)return;
+  if((l.lastCall||"").slice(0,10)===todayStr()){var dl=(store.dailyLog||{})[todayStr()];if(dl&&dl[l.outcome]!=null){adjustDaily(l.outcome,-1);dl[outcome]=(dl[outcome]!=null?dl[outcome]:todayDone().filter(function(x){return x.outcome===outcome}).length)+1}}
   l.outcome=outcome;l.lastCall=nowStr();l.calledAt=new Date().toISOString();
   if(outcome!=="followup")l.callback="";
   if(l.spreadsheetId)l.pendingSync=true;
@@ -2069,8 +2072,7 @@ document.addEventListener("pointercancel",function(){
 });
 /* ---------- 左右滑動切換版面 ---------- */
 var touchStart=null;
-document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs")){touchStart=null;return}
-  if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle,.answered-overlay,.ring-overlay")){touchStart=null;return}
+document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle,.answered-overlay,.ring-overlay")){touchStart=null;return}
   var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};
 },{passive:true});
 document.addEventListener("touchend",function(e){
@@ -2105,7 +2107,9 @@ if(location.hash.indexOf("access_token=")>=0){
 store.leads=store.leads.filter(function(l){return!l.outcome||(l.calledAt||"").slice(0,10)===todayStr()||l.outcome==="win"||l.outcome==="followup"});
 render();
 try{var lv=localStorage.getItem("ccq-version");if(lv&&lv!==APP_VERSION)toast("已更新");localStorage.setItem("ccq-version",APP_VERSION)}catch(e){}
-setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
+var lastDay=todayStr();
+setInterval(function(){if(todayStr()!==lastDay){lastDay=todayStr();store.leads=store.leads.filter(function(l){return!l.outcome||(l.calledAt||"").slice(0,10)===todayStr()||(l.lastCall||"").slice(0,10)===todayStr()||l.outcome==="win"||l.outcome==="followup"});save();render()}
+if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
   var slot=document.getElementById("sync-slot");
   if(slot&&pendingSince&&Date.now()-pendingSince>=5000&&!slot.querySelector(".banner.sync"))slot.innerHTML=syncBannerInner()},1000);
 function checkUpdate(){
