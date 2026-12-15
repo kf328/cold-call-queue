@@ -1520,6 +1520,14 @@ function settingsHtml(){
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
+    +'<section class="card"><h2>有用網站</h2>'
+    +'<p class="mini">查香港 junk call／陌生來電號碼：</p>'
+    +'<div style="display:grid;gap:8px">'
+    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://hkjunkcall.com/">HKJunkCall.com 電話號碼查詢</a>'
+    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://cyberdefender.hk/">警方守網者 · 防騙視伏器</a>'
+    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://www.tellows.hk/">tellows 香港</a>'
+    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://whoscall.com/">Whoscall</a>'
+    +'</div></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
     +confirmBtn("clear-list","清除現有名單","clear-list")
@@ -1535,8 +1543,8 @@ function ringLead(){return null}
 function pauseSession(){}function resumeSession(){}function endSession(){}function startNewRound(){}
 function winPauseNow(){}function openAnswered(){}function moveLead(){}
 function render(){
-  document.body.style.overflow=(view==="dial")?"hidden":"";
-  document.documentElement.style.overflow=(view==="dial")?"hidden":"";
+  document.body.style.overflow=(["dial","report","settings"].indexOf(view)>=0)?"hidden":"";
+  document.documentElement.style.overflow=(["dial","report","settings"].indexOf(view)>=0)?"hidden":"";
   var chip=document.getElementById("g-chip");
   var edb=document.getElementById("exit-demo-btn");if(edb)edb.style.display=store.demo?"":"none";
   if(store.demo){chip.textContent="Demo 模式";chip.className="chip off"}
