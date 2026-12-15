@@ -380,6 +380,13 @@ function nowStr(){var d=new Date();return dateStr(d)+" "+pad2(d.getHours())+":"+
 function fill(tpl,name){return String(tpl||"").split("{稱呼}").join(name||"").split("{name}").join(name||"")}
 /* ---------- 開場白 tick：設定一行一句，每句可 tick 揀用唔用 ---------- */
 function digits(p){return String(p||"").replace(/\D/g,"")}
+/* 複製用本地號碼：唔包區號（+852／852／00852 開頭都剝走，本地號碼原樣保留） */
+function localNumber(p){
+  var d=digits(p),cc=digits(store.settings.cc||"");
+  if(cc&&d.indexOf("00"+cc)===0)return d.slice(2+cc.length);
+  if(cc&&d.indexOf(cc)===0&&d.length-cc.length>=7&&d.length-cc.length<=10)return d.slice(cc.length);
+  return d;
+}
 /* 把號碼整理成可撥打格式：0 開頭用預設區號補上 */
 function dialNumber(phone){
   var s=String(phone||"").trim().replace(/[\s\-()]/g,"");
@@ -660,7 +667,7 @@ function afterRecord(lead){
   if(lead.spreadsheetId&&!store.demo)syncLead(lead).then(function(ok){
     if(ok)render();else{render();toast("寫返 Sheets 失敗，已保留待同步")}
   });
-  if(store.winHold)return; /* 停低等用戶揀暫停同上司溝通／繼續打，唔自動撥 */
+  if(store.winHold){pauseAfterCall=false;return} /* 上客畫面本身已經停低，暫停掣唔好留到下一 call 先觸發 */
   if(pauseAfterCall){pauseAfterCall=false;render();toast("已暫停休息，唔自動打下一個；準備好㩒「打出去」");return}
   if(maybeAutoDial())return;
   /* 冇自動打要講明原因，唔好靜靜雞停喺度令人以為功能冇咗 */
@@ -796,7 +803,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797311521";
+var APP_VERSION="1797311701";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1220,9 +1227,9 @@ function dialHtml(){
   h+='<div class="outcomes">'+outcomeDefs().map(function(o,i){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
-    +'<button class="btn ghost" data-act="copy-num">📋</button>'
-    +'<button class="btn" data-act="pause-after" style="background:#BDD7F2;color:#111">'+(pauseAfterCall?'<span style="color:#00a651;font-weight:900">✓</span> ⏸':'⏸')+'</button>'
-    +(lastDone?'<button class="btn ghost" data-act="undo">↩️</button>':"")
+    +'<button class="btn ghost" data-act="copy-num" aria-label="複製號碼（唔包區號）" title="複製號碼（唔包區號）">📋</button>'
+    +'<button class="btn" data-act="pause-after" aria-label="打完呢 call 暫停休息" title="打完呢 call 暫停休息" style="background:#BDD7F2;color:#111">'+(pauseAfterCall?'<span style="color:#00a651;font-weight:900">✓</span> ⏸':'⏸')+'</button>'
+    +(lastDone?'<button class="btn ghost" data-act="undo" aria-label="復原上一筆" title="復原上一筆">↩️</button>':"")
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
     +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
@@ -1732,7 +1739,7 @@ document.addEventListener("click",function(e){
   }
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
-  else if(act==="copy-num"){var c=current();if(c)copyText(digits(c.phone),"號碼已複製（唔包區號）")}
+  else if(act==="copy-num"){var c=current();if(c)copyText(localNumber(c.phone),"號碼已複製（唔包區號）")}
   else if(act==="dismiss-follow"){followUp=null;render()}
   else if(act==="line-copy"){
     var l=store.leads.filter(function(x){return x.id===id})[0];
