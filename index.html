@@ -2056,7 +2056,7 @@ if(location.hash.indexOf("access_token=")>=0){
   }
 }
 render();
-setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true)},30000);
+setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true)},1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!store.demo&&pendingSync().length&&gValid())syncAll(true)});
 </script>
 </body>
