@@ -301,7 +301,7 @@ var DEF_MSG="你好{稱呼}，多謝你頭先接聽。我係頭先打俾你嗰�
 var view="dial", toastTimer=null, confirmKey="", followUp=null, retryLead=null, lastDone=null;
 var importDraft="", noteDraft="", searchDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
 var countdown=null, suppressClickUntil=0, dragState=null, breakTimer=null, lastCountedId="", ringTimer=null;
-var autoDial=null; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
+var autoDial=null,pauseAfterCall=false; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var scriptOpen=false, answeredLeadId=null;
 var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */ /* 開場白 popup */ /* 接通版面（全屏六個掣）開緊邊個客 */
 var scriptTickState={leadId:"",done:{}}; /* 開場白 tick 進度，每個新客自動重置 */
@@ -661,6 +661,7 @@ function afterRecord(lead){
     if(ok)render();else{render();toast("寫返 Sheets 失敗，已保留待同步")}
   });
   if(store.winHold)return; /* 停低等用戶揀暫停同上司溝通／繼續打，唔自動撥 */
+  if(pauseAfterCall){pauseAfterCall=false;render();toast("已暫停休息，唔自動打下一個；準備好㩒「打出去」");return}
   if(maybeAutoDial())return;
   /* 冇自動打要講明原因，唔好靜靜雞停喺度令人以為功能冇咗 */
   if(current()&&store.paused)toast("已記錄。而家暫停緊，唔會自動撥；㩒「繼續打」就會恢復自動撥打");
@@ -795,7 +796,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797310598";
+var APP_VERSION="1797310987";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1220,6 +1221,7 @@ function dialHtml(){
         return'<button data-act="outcome" data-v="'+o.id+'" style="background:'+esc(o.color)+';color:'+textOn(o.color)+'"><span class="n">'+(i+1)+'</span>'+esc(o.name)+'</button>'}).join("")+'</div>'
   h+='<div class="row" style="margin-top:10px">'
     +'<button class="btn ghost" data-act="copy-num">複製號碼</button>'
+    +'<button class="btn" data-act="pause-after" style="background:'+(pauseAfterCall?"#4A86E8":"#BDD7F2")+';color:#111">'+(pauseAfterCall?"✓ 打完呢 call 暫停":"打完呢 call 暫停休息")+'</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo">復原上一筆</button>':"")
     +'</div>'
     +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
@@ -1728,6 +1730,7 @@ document.addEventListener("click",function(e){
   else if(act==="skip"){
     var lead=current();if(lead){autoDial=null;simCalling=false;lead.position=maxPos()+1;noteDraft="";save();render();toast("已跳過，排去最後")}
   }
+  else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText(dialNumber(c.phone),"號碼已複製")}
   else if(act==="dismiss-follow"){followUp=null;render()}
