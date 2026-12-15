@@ -787,7 +787,7 @@ function dailyLog(){store.dailyLog=store.dailyLog||{};var t=todayStr();store.dai
 function logDaily(outcome,delta){if(store.demo)return;var d=dailyLog();d[outcome]=Math.max(0,(d[outcome]||0)+delta)}
 function todayDone(){var t=todayStr();return doneLeads().filter(function(l){return(l.calledAt||"").slice(0,10)===t||(l.lastCall||"").slice(0,10)===t})}
 function dailyCounts(){var d=(store.dailyLog||{})[todayStr()]||{},td=todayDone();
-  var out={},total=0;outcomeDefs().forEach(function(o){out[o.id]=d[o.id]!=null?d[o.id]:(dc.counts[o.id]||0);total+=out[o.id]});
+  var out={},total=0;outcomeDefs().forEach(function(o){out[o.id]=d[o.id]!=null?d[o.id]:td.filter(function(l){return l.outcome===o.id}).length;total+=out[o.id]});
   return{counts:out,total:total}}
 function reportText(){
   var dc=dailyCounts(),td={length:dc.total},conn=["win","notinterested","followup","badclient"].reduce(function(a,k){return a+(dc.counts[k]||0)},0);
@@ -810,7 +810,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797320983";
+var APP_VERSION="1797321185";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
