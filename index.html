@@ -811,7 +811,7 @@ function gLogin(){
   var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   if(standalone&&g.clientId.trim()){
     location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(g.clientId.trim())
-      +"&redirect_uri="+encodeURIComponent(location.origin+location.pathname)
+      +"&redirect_uri="+encodeURIComponent(location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/"))
       +"&response_type=token&scope="+encodeURIComponent(SCOPES)
       +(g.email?"&login_hint="+encodeURIComponent(g.email):"")+"&prompt=consent";
     return new Promise(function(){});
