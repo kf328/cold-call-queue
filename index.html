@@ -808,7 +808,7 @@ function gValid(){return!!gToken&&gTokenExp>Date.now()+30000}
 function gSetMsg(m,kind){gMsg=m;gMsgKind=kind||"ok"}
 function gLogin(){
   var g=store.google;
-  var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone||/iPhone|iPad/.test(navigator.userAgent);
   if(standalone&&g.clientId.trim()){
     location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(g.clientId.trim())
       +"&redirect_uri="+encodeURIComponent(location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/"))
