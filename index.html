@@ -593,12 +593,6 @@ function listFromRows(rows,mapping,headerRow,extra,startRow){
   }
   return{list:out,skippedDone:skippedDone};
 }
-function parseImport(text){
-  var rows=parseRawRows(text);
-  if(!rows.length)return[];
-  var hr=guessHeaderRow(rows);
-  return listFromRows(rows,detectMapping(rows,hr),hr).list;
-}
 function setupImportPreview(text,source){
   var rows=parseRawRows(text);
   if(!rows.length){toast("未有內容，請先貼上名單或者揀 CSV 檔");return}
