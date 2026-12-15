@@ -1421,7 +1421,9 @@ function googleCardHtml(){
     +'<div class="row"><button class="btn pri" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"處理中…":"登入並揀 Sheets 檔案")+'</button>'
     +(store.google.email?'<button class="btn ghost" data-act="g-logout" style="flex:0 0 auto">登出</button>':"")+'</div>';
   if(g.spreadsheetId){
-    h+='<h3>已揀檔案</h3><p class="mini"><b>'+esc(g.spreadsheetName||g.spreadsheetId)+'</b></p>';
+    h+='<h3>已揀檔案</h3><p class="mini"><b>'+esc(g.spreadsheetName||g.spreadsheetId)+'</b></p>'
+      +'<div class="row"><button class="btn" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>重新選擇 Google Sheets</button>'
+      +'<button class="btn pri" data-act="update-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"更新中…":"更新 Sheets 名單")+'</button></div>';
     if(gTabs.length){
       h+='<label class="f" for="tab-select">分頁</label><select id="tab-select">'
         +gTabs.map(function(t){return'<option value="'+esc(t)+'"'+(t===g.sheetTitle?" selected":"")+'>'+esc(t)+'</option>'}).join("")
@@ -1776,6 +1778,12 @@ document.addEventListener("click",function(e){
   else if(act==="sync-all")syncAll();
   else if(act==="pick-sheet")pickSheet();
   else if(act==="fetch-tabs")fetchTabs();
+  else if(act==="update-sheet"){
+    gBusy=true;gSetMsg("更新 Sheets 名單中…");render();
+    gEnsure().then(function(){return fetchRows()}).then(function(){
+      gBusy=false;pullFromSheet(false);
+    }).catch(function(err){gBusy=false;gSetMsg("更新失敗："+err.message,"err");render()});
+  }
   else if(act==="g-logout")gLogout();
   else if(act==="pull")pullFromSheet(false);
   else if(act==="pull-append")pullFromSheet(true);
