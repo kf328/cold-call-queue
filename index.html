@@ -810,7 +810,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797320372";
+var APP_VERSION="1797320385";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -2108,6 +2108,7 @@ if(location.hash.indexOf("access_token=")>=0){
 }
 store.leads=store.leads.filter(function(l){return!l.outcome||(l.calledAt||"").slice(0,10)===todayStr()||l.outcome==="win"||l.outcome==="followup"});
 render();
+try{var lv=localStorage.getItem("ccq-version");if(lv&&lv!==APP_VERSION)toast("已更新");localStorage.setItem("ccq-version",APP_VERSION)}catch(e){}
 setInterval(function(){if(!store.demo&&pendingSync().length&&gValid())syncAll(true);
   var slot=document.getElementById("sync-slot");
   if(slot&&pendingSince&&Date.now()-pendingSince>=5000&&!slot.querySelector(".banner.sync"))slot.innerHTML=syncBannerInner()},1000);
