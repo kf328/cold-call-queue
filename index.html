@@ -798,7 +798,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email";
+var SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
   var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("載入 Google 元件失敗，請檢查網絡"))};
@@ -876,33 +876,18 @@ function currentManual(){
   var e=savedMapping(store.google.spreadsheetId,store.google.sheetTitle);
   return!!(e&&e.manual);
 }
+var gFiles=[];
 function pickSheet(){
   if(!gConfigured()){view="settings";render();toast("Google 連接未設定好，請聯絡管理員");return}
   gBusy=true;gSetMsg("登入 Google 中…");render();
   gEnsure().then(function(){
-    return loadScript("https://apis.google.com/js/api.js");
-  }).then(function(){
-    return new Promise(function(res){gapi.load("picker",res)});
-  }).then(function(){
-    gBusy=false;render();
-    var viewObj=new google.picker.DocsView(google.picker.ViewId.SPREADSHEETS)
-      .setMimeTypes("application/vnd.google-apps.spreadsheet").setIncludeFolders(true);
-    var picker=new google.picker.PickerBuilder()
-      .setAppId(store.google.appId.trim())
-      .setOAuthToken(gToken)
-      .setDeveloperKey(store.google.apiKey.trim())
-      .addView(viewObj)
-      .setTitle("揀你份 Cold Call 名單")
-      .setCallback(function(data){
-        if(data.action===google.picker.Action.PICKED&&data.docs&&data.docs[0]){
-          store.google.spreadsheetId=data.docs[0].id;
-          store.google.spreadsheetName=data.docs[0].name||"";
-          store.google.sheetTitle="";gTabs=[];gRows=[];gHeaders=[];save();
-          fetchTabs();
-        }
-      }).build();
-    picker.setVisible(true);
-  }).catch(function(e){gBusy=false;gSetMsg(e.message,"err");render()});
+    gSetMsg("讀取你嘅 Sheets 檔案清單中…");render();
+    return gApi("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false")
+      +"&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=100");
+  }).then(function(data){
+    gFiles=data.files||[];gBusy=false;
+    gSetMsg(gFiles.length?"揀一份 Sheets 檔案：":"搵唔到 Sheets 檔案");render();
+  }).catch(function(err){gBusy=false;gSetMsg("讀取失敗："+err.message+"（如果係權限問題，登出再登入授權一次）","err");render()});
 }
 function fetchTabs(){
   var g=store.google;if(!g.spreadsheetId)return;
@@ -1419,7 +1404,10 @@ function googleCardHtml(){
   }
   h+='<p class="mini">'+(store.google.email?"已登入："+esc(store.google.email)+"（登入資料已保存喺呢部機，開返唔使再登入；揀過嘅 Sheets 同欄位都會記住）":"用你自己 Google 帳戶登入，只會存取你親手揀嗰份檔案。登入一次之後會保存喺呢部機。")+'</p>'
     +'<div class="row"><button class="btn pri" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"處理中…":"登入並揀 Sheets 檔案")+'</button>'
-    +(store.google.email?'<button class="btn ghost" data-act="g-logout" style="flex:0 0 auto">登出</button>':"")+'</div>';
+    +(store.google.email?'<button class="btn ghost" data-act="g-logout" style="flex:0 0 auto">登出</button>':"")+'</div>'
+    +(gFiles.length?'<div style="margin-top:10px;display:grid;gap:8px">'
+      +gFiles.map(function(f){return'<button class="btn ghost block" data-act="choose-file" data-id="'+esc(f.id)+'" data-name="'+esc(f.name)+'" style="text-align:left">📄 '+esc(f.name)+'</button>'}).join("")
+      +'</div>':"");
   if(g.spreadsheetId){
     h+='<h3>已揀檔案</h3><p class="mini"><b>'+esc(g.spreadsheetName||g.spreadsheetId)+'</b></p>'
       +'<div class="row"><button class="btn" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>重新選擇 Google Sheets</button>'
@@ -1777,6 +1765,10 @@ document.addEventListener("click",function(e){
   }
   else if(act==="sync-all")syncAll();
   else if(act==="pick-sheet")pickSheet();
+  else if(act==="choose-file"){
+    store.google.spreadsheetId=id;store.google.spreadsheetName=el.getAttribute("data-name")||"";
+    store.google.sheetTitle="";gFiles=[];gTabs=[];gRows=[];save();fetchTabs();
+  }
   else if(act==="fetch-tabs")fetchTabs();
   else if(act==="update-sheet"){
     gBusy=true;gSetMsg("更新 Sheets 名單中…");render();
