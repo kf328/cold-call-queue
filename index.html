@@ -810,7 +810,7 @@ function gLogin(){
     location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(g.clientId.trim())
       +"&redirect_uri="+encodeURIComponent(location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/"))
       +"&response_type=token&scope="+encodeURIComponent(SCOPES)
-      +(g.email?"&login_hint="+encodeURIComponent(g.email):"")+"&prompt=consent";
+      +(g.email?"&login_hint="+encodeURIComponent(g.email):"&prompt=consent");
     return new Promise(function(){});
   }
   if(!g.clientId.trim()){view="settings";render();toast("Google 連接未設定好，請聯絡管理員");return Promise.reject(new Error("no client id"))}
