@@ -565,8 +565,9 @@ function sheetCellFormat(lead,on){
 }
 function dialNow(lead,isAuto){
   if(store.settings.hlCurrent===true&&!store.demo){
-    if(hlLead&&hlLead!==lead)sheetCellFormat(hlLead,false);
-    hlLead=lead;sheetCellFormat(lead,true);
+    if(store.hlRow&&(store.hlRow.rowIndex!==lead.rowIndex||store.hlRow.spreadsheetId!==lead.spreadsheetId))sheetCellFormat(store.hlRow,false);
+    hlLead=lead;store.hlRow={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:leadMapping(lead)};save();
+    sheetCellFormat(lead,true);
   }
   if(!lead)return;
   lead.dials=(lead.dials||0)+1;save();
@@ -610,6 +611,7 @@ function applyOrder(ids){
 }
 function recordOutcome(outcome){
   var lead=current();if(!lead)return;
+  if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
   
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall(outcome,lead.id);logDaily(outcome,1);
@@ -687,7 +689,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408043";
+var APP_VERSION="1797408154";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1654,7 +1656,7 @@ document.addEventListener("change",function(e){
     if(nd2){nd2.name=e.target.value.trim()||DEF_OUTCOMES.filter(function(d){return d.id===nd2.id})[0].name;save();render();toast("結果名稱已改為「"+nd2.name+"」")}
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-color")){save();render()}
-  else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&hlLead){sheetCellFormat(hlLead,false);hlLead=null}render()}
+  else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null;save()}render()}
   else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
