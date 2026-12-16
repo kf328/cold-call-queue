@@ -554,20 +554,23 @@ function callUrl(phone){
   return "tel:"+n; /* SIMPlus 靠電話預設通話 App 設定，唔用自訂撥號 link */
 }
 var hlLead=null;
+var fmtChain=Promise.resolve();
+function enqueueFmt(fn){var p=fmtChain.then(fn,fn);fmtChain=p.catch(function(){});return p}
+function sameHlRow(a,b){return!!(a&&b&&a.spreadsheetId===b.spreadsheetId&&(a.sheetTitle||"")===(b.sheetTitle||"")&&a.rowIndex===b.rowIndex)}
 function sheetCellFormat(lead,on){
   if(store.demo||!lead||!lead.spreadsheetId||!lead.rowIndex)return Promise.resolve();
   var m=leadMapping(lead);if(!m||m.phone<0)return Promise.resolve();
-  return gEnsure().then(function(){
-    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"?fields=sheets.properties");
-  }).then(function(meta){
-    var sh=(meta.sheets||[]).filter(function(x){return x.properties.title===(lead.sheetTitle||store.google.sheetTitle)})[0]||(meta.sheets||[])[0];
-    if(!sh)return;
-    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",{method:"POST",body:JSON.stringify({requests:[{repeatCell:{range:{sheetId:sh.properties.sheetId,startRowIndex:lead.rowIndex-1,endRowIndex:lead.rowIndex,startColumnIndex:0},cell:{userEnteredFormat:{textFormat:on?{foregroundColor:{red:1,green:0,blue:0},bold:true,fontSize:16}:{foregroundColor:{red:0,green:0,blue:0},bold:false,fontSize:11}}},fields:"userEnteredFormat.textFormat"}}]})});
+  var row={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:lead.mapping};
+  return enqueueFmt(function(){
+    return gEnsure().then(function(){return resolveSheetId(row)}).then(function(sheetId){
+      if(sheetId==null)return;
+      return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(row.spreadsheetId)+":batchUpdate",{method:"POST",body:JSON.stringify({requests:[{repeatCell:{range:{sheetId:sheetId,startRowIndex:row.rowIndex-1,endRowIndex:row.rowIndex,startColumnIndex:0},cell:{userEnteredFormat:{textFormat:on?{foregroundColor:{red:1,green:0,blue:0},bold:true,fontSize:16}:{foregroundColor:{red:0,green:0,blue:0},bold:false,fontSize:11}}},fields:"userEnteredFormat.textFormat"}}]})});
+    });
   }).catch(function(){});
 }
 function dialNow(lead,isAuto){
   if(store.settings.hlCurrent===true&&!store.demo){
-    if(store.hlRow&&(store.hlRow.rowIndex!==lead.rowIndex||store.hlRow.spreadsheetId!==lead.spreadsheetId))sheetCellFormat(store.hlRow,false);
+    if(store.hlRow&&!sameHlRow(store.hlRow,lead))sheetCellFormat(store.hlRow,false);
     hlLead=lead;store.hlRow={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:leadMapping(lead)};save();
     sheetCellFormat(lead,true);
   }
@@ -626,6 +629,7 @@ function recordOutcome(outcome){
 }
 function setCallback(days,custom){
   var lead=current();if(!lead)return;
+  if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
   
   var when=custom||addDays(days);
   lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
@@ -649,15 +653,19 @@ function undoLast(){
   lead.outcome="";lead.callback="";lead.calledAt="";lead.lastCall="";
   lead.position=(pending().length?Math.min.apply(null,pending().map(function(l){return l.position})):1)-1;
   lastDone=null;store.winHold=null;
-  if(store.hlRow&&store.hlRow.rowIndex!==lead.rowIndex)sheetCellFormat(store.hlRow,false);
-  lead._keepHl=true;resyncLead(lead);
-  if(store.settings.hlCurrent===true){store.hlRow={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:leadMapping(lead)};save();setTimeout(function(){sheetCellFormat(lead,true)},1500)}
+  if(store.hlRow&&!sameHlRow(store.hlRow,lead))sheetCellFormat(store.hlRow,false);
+  var hlOn=store.settings.hlCurrent===true;
+  if(hlOn){store.hlRow={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:leadMapping(lead)};save()}
+  else{store.hlRow=null;hlLead=null}
+  Promise.resolve(resyncLead(lead)).then(function(){
+    if(hlOn&&store.settings.hlCurrent===true&&sameHlRow(store.hlRow,lead))return sheetCellFormat(lead,true);
+  });
   render();toast("已復原上一筆，重新排喺最前");
 }
 function resyncLead(lead){
   if(lead.spreadsheetId&&!store.demo){lead.pendingSync=true;save();
-    syncLead(lead).then(function(){render()});}
-  else save();
+    return syncLead(lead).then(function(){render()});}
+  save();return Promise.resolve();
 }
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
@@ -694,7 +702,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797415979";
+var APP_VERSION="1797418865";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -794,7 +802,7 @@ function fetchTabs(){
       "?fields=properties.title,sheets.properties(title,sheetId)");
   }).then(function(data){
     if(data.properties&&data.properties.title)store.google.spreadsheetName=data.properties.title;
-    gTabs=(data.sheets||[]).map(function(s){store.google.sheetIds[s.properties.title]=s.properties.sheetId;return s.properties.title});
+    gTabs=(data.sheets||[]).map(function(s){store.google.sheetIds[g.spreadsheetId+"|"+s.properties.title]=s.properties.sheetId;return s.properties.title});
     if(!store.google.sheetTitle||gTabs.indexOf(store.google.sheetTitle)<0)
       store.google.sheetTitle=gTabs[0]||"";
     save();return fetchRows();
@@ -941,15 +949,19 @@ function ensureColumns(lead){
 function resolveSheetId(lead){
   var title=lead.sheetTitle||store.google.sheetTitle;
   var ids=store.google.sheetIds||(store.google.sheetIds={});
-  if(ids[title]!=null)return Promise.resolve(ids[title]);
+  var key=lead.spreadsheetId+"|"+title;
+  if(ids[key]!=null)return Promise.resolve(ids[key]);
   return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+
     "?fields=sheets.properties(title,sheetId)").then(function(d){
-    (d.sheets||[]).forEach(function(s){ids[s.properties.title]=s.properties.sheetId});
-    save();return ids[title];
+    (d.sheets||[]).forEach(function(s){ids[lead.spreadsheetId+"|"+s.properties.title]=s.properties.sheetId});
+    save();return ids[key];
   });
 }
 /* 成行 highlight 做結果顏色；冇結果（復原／回收）就還原白色 */
 function highlightRow(lead){
+  return enqueueFmt(function(){return highlightRowNow(lead)});
+}
+function highlightRowNow(lead){
   return resolveSheetId(lead).then(function(sheetId){
     if(sheetId==null)throw new Error("搵唔到分頁 ID，無法 highlight");
     var m=leadMapping(lead);
