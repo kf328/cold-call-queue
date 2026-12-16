@@ -689,7 +689,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408290";
+var APP_VERSION="1797408473";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1316,6 +1316,7 @@ function googleCardHtml(){
         +mapGridHtml(g.mapping,gRows,g.headerRow,"data-map")
         +issuesHtml(iss)
         +mappingSummaryHtml(g.mapping)
+        +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-done" '+(store.settings.importDone?"checked":"")+'> 匯入埋之前打過、有 status 嘅客</label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
         +'<p class="hint">打完㩒結果，最後通話時間／結果／備註／回電日期跟呢個排序各自寫入自己嗰欄、同一行顯示（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
@@ -1655,6 +1656,7 @@ document.addEventListener("change",function(e){
     if(nd2){nd2.name=e.target.value.trim()||DEF_OUTCOMES.filter(function(d){return d.id===nd2.id})[0].name;save();render();toast("結果名稱已改為「"+nd2.name+"」")}
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-color")){save();render()}
+  else if(id==="import-done"){store.settings.importDone=e.target.checked;save()}
   else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null;save()}render()}
   else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
   else if(id==="tab-select"){
