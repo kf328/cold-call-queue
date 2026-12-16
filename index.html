@@ -468,6 +468,8 @@ function listFromRows(rows,mapping,headerRow,extra,startRow){
       callback:mapping.callback>=0?String(row[mapping.callback]||"").trim():"",
       lastCall:mapping.lastCall>=0?String(row[mapping.lastCall]||"").trim():"",
       rowIndex:r+1,cells:row.map(function(c){return String(c==null?"":c)}),headers:(headerRow>0&&rows[headerRow-1]?rows[headerRow-1].map(function(c){return String(c==null?"":c)}):[])};
+    var oc=outcomeDefs().filter(function(o){return o.name===result})[0];
+    it.outcome=oc?oc.id:"";
     if(extra)Object.assign(it,extra);
     out.push(it);
   }
@@ -486,7 +488,7 @@ function setupImportPreview(text,source){
 }
 function addLeads(list,append){
   var seen={},skippedDup=0;
-  var keepDone=append?[]:store.leads.filter(function(l){return l.outcome});
+  var keepDone=(append||store.settings.importDone)?[]:store.leads.filter(function(l){return l.outcome});
   keepDone.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   var fresh=[];
@@ -497,7 +499,7 @@ function addLeads(list,append){
   });
   var base=append?maxPos():0;
   var leads=fresh.map(function(it,i){return{id:uid(),name:it.name||"",phone:it.phone,note:it.note||"",
-    outcome:"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
+    outcome:store.settings.importDone?(it.outcome||""):"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
     rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",spreadsheetName:it.spreadsheetName||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
@@ -689,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408473";
+var APP_VERSION="1797408488";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
