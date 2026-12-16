@@ -564,7 +564,7 @@ function sheetCellFormat(lead,on){
   }).catch(function(){});
 }
 function dialNow(lead,isAuto){
-  if(store.settings.hlCurrent!==false&&!store.demo){
+  if(store.settings.hlCurrent===true&&!store.demo){
     if(hlLead&&hlLead!==lead)sheetCellFormat(hlLead,false);
     hlLead=lead;sheetCellFormat(lead,true);
   }
@@ -687,7 +687,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797407798";
+var APP_VERSION="1797407886";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1408,7 +1408,7 @@ function settingsHtml(){
     +'<option value="webex"'+(store.settings.callApp==="webex"?" selected":"")+'>Webex（webextel 直接開 Webex 撥號）</option>'
     +'</select>'
     +'<label class="f" for="set-hl-current">打緊嗰個電話號碼喺 Sheets 變紅色放大</label>'
-    +'<select id="set-hl-current"><option value="on"'+(store.settings.hlCurrent!==false?" selected":"")+'>開</option><option value="off"'+(store.settings.hlCurrent===false?" selected":"")+'>關</option></select>'
+    +'<select id="set-hl-current"><option value="on"'+(store.settings.hlCurrent===true?" selected":"")+'>開</option><option value="off"'+(store.settings.hlCurrent!==true?" selected":"")+'>關</option></select>'
     +'</section>'
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
