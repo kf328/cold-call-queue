@@ -649,7 +649,9 @@ function undoLast(){
   lead.outcome="";lead.callback="";lead.calledAt="";lead.lastCall="";
   lead.position=(pending().length?Math.min.apply(null,pending().map(function(l){return l.position})):1)-1;
   lastDone=null;store.winHold=null;
-  resyncLead(lead);render();toast("已復原上一筆，重新排喺最前");
+  lead._keepHl=true;resyncLead(lead);
+  if(store.settings.hlCurrent===true){store.hlRow={spreadsheetId:lead.spreadsheetId,sheetTitle:lead.sheetTitle,rowIndex:lead.rowIndex,mapping:leadMapping(lead)};save();setTimeout(function(){sheetCellFormat(lead,true)},1500)}
+  render();toast("已復原上一筆，重新排喺最前");
 }
 function resyncLead(lead){
   if(lead.spreadsheetId&&!store.demo){lead.pendingSync=true;save();
@@ -691,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797409445";
+var APP_VERSION="1797415718";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
