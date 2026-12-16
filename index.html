@@ -691,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408709";
+var APP_VERSION="1797408902";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1141,7 +1141,7 @@ function orderHtml(){
     +'<input type="search" id="order-search" placeholder="搜尋稱呼或電話…" value="'+esc(orderSearchDraft)+'" aria-label="搜尋待打客戶">'
     +(q?'<p class="hint">搜尋中唔可以拖曳排序，清除搜尋先排次序；「置頂」照用得。</p>':"")
     +'<div class="row" style="margin:10px 0"><button class="btn ghost" data-act="pend-select-all">全選</button>'
-    +'<button class="btn ghost" data-act="pend-clear">清除剔選</button>'
+    +'<button class="btn ghost" data-act="pend-clear">取消勾選</button>'
     +'<button class="btn pri" data-act="pend-top-selected">所選置頂（'
     +pend.filter(function(l){return selectedPend[l.id]}).length+'）</button></div>'
     +confirmBtn("clear-list-order","🗑 一鍵清除成份名單","clear-list")
@@ -1179,11 +1179,11 @@ function orderHtml(){
       +'<button class="btn '+(orderSort==="time"?"pri":"ghost")+'" data-act="order-sort" data-v="time">按撥打時間排</button></div>'
       +'<div class="row" style="margin-bottom:10px">'
       +'<select id="done-select-result" aria-label="全剔邊種結果" style="flex:1">'
-      +'<option value="">全剔…</option><option value="all">全剔：全部（非上客）</option>'
+      +'<option value="">勾選…</option><option value="all">勾選：全部（非上客）</option>'
       +outcomeDefs().filter(function(o){return o.id!=="win"}).map(function(o){
-        return'<option value="'+o.id+'">全剔：'+esc(o.name)+'</option>'}).join("")
+        return'<option value="'+o.id+'">勾選：'+esc(o.name)+'</option>'}).join("")
       +'</select>'
-      +'<button class="btn ghost" data-act="done-clear">清除剔選</button>'
+      +'<button class="btn ghost" data-act="done-clear">取消勾選</button>'
       +'<button class="btn pri" data-act="done-queue-selected" '+(selN?"":"disabled")+'>排隊頭（'+selN+'）</button></div>'
       +'<input type="search" id="done-search" placeholder="搜尋已打完稱呼或電話…" value="'+esc(doneSearchDraft)+'" aria-label="搜尋已打完客戶" style="margin-bottom:10px">'
       +'<p class="mini">除咗上客，其餘可以剔選一次過排隊頭，或者逐個㩒「排隊頭」。打完㩒新結果會 update 返同一行 Sheets。</p>'
