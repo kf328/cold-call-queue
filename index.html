@@ -551,7 +551,23 @@ function callUrl(phone){
   if(store.settings.callApp==="webex")return "webextel://"+n;
   return "tel:"+n; /* SIMPlus 靠電話預設通話 App 設定，唔用自訂撥號 link */
 }
+var hlLead=null;
+function sheetCellFormat(lead,on){
+  if(store.demo||!lead||!lead.spreadsheetId||!lead.rowIndex)return Promise.resolve();
+  var m=leadMapping(lead);if(!m||m.phone<0)return Promise.resolve();
+  return gEnsure().then(function(){
+    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"?fields=sheets.properties");
+  }).then(function(meta){
+    var sh=(meta.sheets||[]).filter(function(x){return x.properties.title===(lead.sheetTitle||store.google.sheetTitle)})[0]||(meta.sheets||[])[0];
+    if(!sh)return;
+    return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+":batchUpdate",{method:"POST",body:JSON.stringify({requests:[{repeatCell:{range:{sheetId:sh.properties.sheetId,startRowIndex:lead.rowIndex-1,endRowIndex:lead.rowIndex,startColumnIndex:m.phone,endColumnIndex:m.phone+1},cell:{userEnteredFormat:{textFormat:on?{foregroundColor:{red:1,green:0,blue:0},bold:true,fontSize:16}:{foregroundColor:{red:0,green:0,blue:0},bold:false,fontSize:11}}},fields:"userEnteredFormat.textFormat"}}]})});
+  }).catch(function(){});
+}
 function dialNow(lead,isAuto){
+  if(store.settings.hlCurrent!==false&&!store.demo){
+    if(hlLead&&hlLead!==lead)sheetCellFormat(hlLead,false);
+    hlLead=lead;sheetCellFormat(lead,true);
+  }
   if(!lead)return;
   lead.dials=(lead.dials||0)+1;save();
   autoDial=isAuto?{leadId:lead.id,name:lead.name||"",phone:lead.phone}:null;
@@ -671,7 +687,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797354667";
+var APP_VERSION="1797407798";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1390,7 +1406,10 @@ function settingsHtml(){
     +'<select id="set-call-app">'
     +'<option value="simplus"'+(store.settings.callApp!=="webex"?" selected":"")+'>SIMPlus（預設通話 App）</option>'
     +'<option value="webex"'+(store.settings.callApp==="webex"?" selected":"")+'>Webex（webextel 直接開 Webex 撥號）</option>'
-    +'</select>'    +'</section>'
+    +'</select>'
+    +'<label class="f" for="set-hl-current">打緊嗰個電話號碼喺 Sheets 變紅色放大</label>'
+    +'<select id="set-hl-current"><option value="on"'+(store.settings.hlCurrent!==false?" selected":"")+'>開</option><option value="off"'+(store.settings.hlCurrent===false?" selected":"")+'>關</option></select>'
+    +'</section>'
     +'<section class="card"><h2>Set up 教學</h2>'
     +'<p class="mini">撥號會經你部電話嘅預設通話 App 出。想用 SIMPlus 打，請喺電話自己設定：<b>iPhone「設定 → App → 預設 App → 通話」揀 SIMPlus</b>；Android 喺「設定 → 預設應用程式 → 電話」揀 SIMPlus。設定好之後，㩒「打出去」同自動打下一個都會經 SIMPlus。</p>'
     +'<p class="mini">iPhone 用戶：將 SIMPlus 設為預設通話 app，「打出去」就會經 SIMPlus 撥號。加入主畫面：Safari 分享掣 →「加入主畫面」，之後開工一㩒就入。Android Chrome：選單 →「安裝應用程式／加入主畫面」。</p></section>'
@@ -1635,6 +1654,7 @@ document.addEventListener("change",function(e){
     if(nd2){nd2.name=e.target.value.trim()||DEF_OUTCOMES.filter(function(d){return d.id===nd2.id})[0].name;save();render();toast("結果名稱已改為「"+nd2.name+"」")}
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-color")){save();render()}
+  else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&hlLead){sheetCellFormat(hlLead,false);hlLead=null}render()}
   else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
