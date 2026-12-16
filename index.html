@@ -691,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408488";
+var APP_VERSION="1797408691";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1179,7 +1179,7 @@ function orderHtml(){
       +'<button class="btn '+(orderSort==="time"?"pri":"ghost")+'" data-act="order-sort" data-v="time">按撥打時間排</button></div>'
       +'<div class="row" style="margin-bottom:10px">'
       +'<select id="done-select-result" aria-label="全剔邊種結果" style="flex:1">'
-      +'<option value="">全剔：全部（非上客）</option>'
+      +'<option value="">全剔…</option><option value="all">全剔：全部（非上客）</option>'
       +outcomeDefs().filter(function(o){return o.id!=="win"}).map(function(o){
         return'<option value="'+o.id+'">全剔：'+esc(o.name)+'</option>'}).join("")
       +'</select>'
