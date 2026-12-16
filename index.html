@@ -691,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408691";
+var APP_VERSION="1797408709";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1648,7 +1648,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   if(e.target.id==="done-select-result"){
     var rv=e.target.value;
-    doneLeads().forEach(function(l){if(l.outcome!=="win"&&(!rv||l.outcome===rv))selectedDone[l.id]=true});
+    doneLeads().forEach(function(l){if(l.outcome!=="win"&&(rv==="all"||l.outcome===rv))selectedDone[l.id]=true});
     render();return}
   var sid=e.target.getAttribute&&e.target.getAttribute("data-status-id");
   if(sid){changeStatus(sid,e.target.value);return}
