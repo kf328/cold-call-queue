@@ -689,7 +689,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408154";
+var APP_VERSION="1797408181";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1538,11 +1538,10 @@ document.addEventListener("click",function(e){
     var l=current();
     if(l&&!l.cells&&l.spreadsheetId&&l.rowIndex&&!store.demo){
       gEnsure().then(function(){
-        return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(l.spreadsheetId)+"/values/"+encodeURIComponent(rangeOf(l.sheetTitle||store.google.sheetTitle,"A1:Z"+l.rowIndex)));
+        return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(l.spreadsheetId)+"/values/"+encodeURIComponent(rangeOf(l.sheetTitle||store.google.sheetTitle,"A"+l.rowIndex+":Z"+l.rowIndex)));
       }).then(function(data){
         var rows=data.values||[];
-        l.cells=(rows[l.rowIndex-1]||[]).map(function(c){return String(c==null?"":c)});
-        l.headers=(rows[0]||[]).map(function(c){return String(c==null?"":c)});
+        l.cells=(rows[0]||[]).map(function(c){return String(c==null?"":c)});
         save();render();
       }).catch(function(){});
     }
