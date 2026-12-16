@@ -214,7 +214,7 @@ function emptyStore(){return{leads:[],history:{},demo:false,backup:null,
   counters:{calls:0,wins:0},winHold:null,
   settings:{cc:"+852",callApp:"simplus",outcomes:defOutcomes()},
   google:{clientId:"808867226350-vcfq9vlapfelqd9oceemj51dcdokk1gt.apps.googleusercontent.com",apiKey:"AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUMZXcE",appId:"808867226350",email:"",spreadsheetId:"",spreadsheetName:"",sheetTitle:"",
-    mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:1,startRow:0,mappings:{},sheetIds:{}}}}
+    mapping:{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1},headerRow:0,startRow:0,mappings:{},sheetIds:{}}}}
 var store=loadStore();
 gToken=(store.google&&store.google.token)||"";gTokenExp=(store.google&&store.google.tokenExp)||0;
 if(store.google&&store.google.scopeV!==4){gToken="";gTokenExp=0;store.google.token="";store.google.tokenExp=0;store.google.scopeV=4;save()}
@@ -223,7 +223,7 @@ if(!store.google.apiKey)store.google.apiKey="AIzaSyAj3ikf-O-gx9vp7AvM8n_7MfRtlUM
 if(!store.google.appId)store.google.appId="808867226350";
 if(!store.google.sheetIds)store.google.sheetIds={};
 if(!store.google.mappings)store.google.mappings={};
-if(store.google.headerRow==null)store.google.headerRow=1;
+if(store.google.headerRow==null)store.google.headerRow=0;
 if(store.google.startRow==null)store.google.startRow=0;
 if(!store.google.mapping)store.google.mapping={name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1};
 if(store.google.spreadsheetId&&store.google.sheetTitle&&store.google.mapping.phone>=0&&
@@ -479,7 +479,7 @@ function setupImportPreview(text,source){
   var rows=parseRawRows(text);
   if(!rows.length){toast("未有內容，請先貼上名單或者揀 CSV 檔");return}
   importRows=rows;importSource=source||"";
-  importHeaderRow=guessHeaderRow(rows);importStartRow=0;
+  importHeaderRow=0;importStartRow=0;
   importMapping=detectMapping(rows,importHeaderRow);
   view="import";render();
   var ip=document.getElementById("import-picker");
@@ -502,7 +502,7 @@ function addLeads(list,append){
     outcome:store.settings.importDone?(it.outcome||""):"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
     rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",spreadsheetName:it.spreadsheetName||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
     mapping:it.mapping?Object.assign({},it.mapping):null,
-    headerRow:it.headerRow==null?1:it.headerRow,sheetWidth:it.sheetWidth||0}});
+    headerRow:it.headerRow==null?0:it.headerRow,sheetWidth:it.sheetWidth||0}});
   store.leads=append?store.leads.concat(leads):keepDone.concat(leads);
   lastDone=null;noteDraft="";store.winHold=null;save();
   return{added:leads.length,dup:skippedDup};
@@ -691,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797408902";
+var APP_VERSION="1797409445";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -805,10 +805,10 @@ function fetchRows(){
     var saved=savedMapping(g.spreadsheetId,g.sheetTitle);
     if(saved){ /* 呢份表之前揀過欄位，自動套用返，唔好俾自動偵測覆蓋 */
       g.mapping=Object.assign(emptyMapping(),saved.mapping);
-      g.headerRow=saved.headerRow==null?1:saved.headerRow;
+      g.headerRow=saved.headerRow==null?0:saved.headerRow;
       g.startRow=saved.startRow||0;
     }else{
-      g.headerRow=1;g.startRow=0;
+      g.headerRow=0;g.startRow=0;
       g.mapping=detectMapping(gRows,g.headerRow);
       saveSheetMapping(g.spreadsheetId,g.sheetTitle,g.mapping,g.headerRow,false);
     }
@@ -1296,6 +1296,7 @@ function googleCardHtml(){
       +'</div>':"");
   if(g.spreadsheetId){
     h+='<h3>已揀檔案</h3><p class="mini"><b>'+esc(g.spreadsheetName||g.spreadsheetId)+'</b></p>'
+      +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-done" '+(store.settings.importDone?"checked":"")+'> 匯入埋之前打過、有 status 嘅客</label>'
       +'<div class="row"><button class="btn" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>重新選擇 Google Sheets</button>'
       +'<button class="btn pri" data-act="update-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"更新中…":"更新 Sheets 名單")+'</button></div>';
     if(gTabs.length){
