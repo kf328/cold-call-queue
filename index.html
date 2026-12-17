@@ -693,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797476394";
+var APP_VERSION="1797476454";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1441,7 +1441,7 @@ function settingsHtml(){
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
-function render(){
+function render(){if(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute("data-remark-id"))return;
   document.body.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   document.documentElement.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   var chip=document.getElementById("g-chip");
