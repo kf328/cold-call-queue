@@ -171,7 +171,6 @@ var DEF_OUTCOMES=[
 /* 舊預設色：用緊舊預設（未自己改過）嘅自動轉新預設，自己改過嘅唔覆蓋 */
 var OLD_DEF_COLORS={win:["#CFE2F3","#4A86E8","#93C47D"],noanswer:["#FFE699","#FFD966"],notinterested:["#F9CB9C","#F6B26B"],
   followup:["#4A86E8","#6FA8DC"],wrongdata:["#D9D2E9","#B4A7D6"],badclient:["#F4CCCC","#E06666"]};
-var LEGACY_OUTCOMES=["有興趣","要跟進","冇人聽","拒絕","錯號碼","已成交"];
 var LEGACY_MAP={"有興趣":"win","已成交":"win","要跟進":"followup","冇人聽":"noanswer","拒絕":"notinterested","錯號碼":"wrongdata"};
 var OC_PALETTE=["#00FF00","#FFFF00","#FF9900","#0000FF","#9900FF","#FF0000","#4A86E8","#E691B8"];
 function defOutcomes(){return DEF_OUTCOMES.map(function(d){return{id:d.id,name:d.name,color:d.color}})}
@@ -347,14 +346,6 @@ function detectMapping(rows,headerRow){
     if(m.name<0)for(var j=0;j<width;j++){if(j!==m.phone){m.name=j;break}}
   }
   return m;
-}
-function guessHeaderRow(rows){
-  if(!rows.length)return 1;
-  var kinds=(rows[0]||[]).map(kwKind);
-  if(kinds.indexOf("phone")>=0||kinds.indexOf("name")>=0)return 1;
-  var rowHasPhone=function(r){return(r||[]).some(isPhone)};
-  if(!rowHasPhone(rows[0])&&rows[1]&&rowHasPhone(rows[1]))return 1;
-  return 0;
 }
 function mappingIssues(mapping,rows,headerRow){
   var errors=[],warnings=[];
@@ -702,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797418865";
+var APP_VERSION="1797476394";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1270,7 +1261,8 @@ function followPageHtml(){
         +esc(l.spreadsheetName||(store.google.spreadsheetId===l.spreadsheetId?store.google.spreadsheetName:"")||"Google Sheets")
         +(l.sheetTitle?'／'+esc(l.sheetTitle):"")
         +(l.rowIndex?' · 第 '+l.rowIndex+' 行':"")+'</div>':"")
-      +(l.note?'<div style="font-size:14.5px;margin-top:4px">備註：'+esc(l.note)+'</div>':"")
+      +'<div class="row" style="margin-top:8px"><input type="text" data-remark-id="'+l.id+'" value="'+esc(l.note||"")+'" placeholder="remark" style="flex:1">'
+      +'<button class="btn ghost" data-act="save-remark" data-id="'+l.id+'" style="flex:none">儲存</button></div>'
       +'<div class="row" style="margin-top:10px">'
       +(store.demo
         ?'<button class="btn pri" data-act="follow-call" data-id="'+l.id+'">打返</button>'
@@ -1569,6 +1561,11 @@ document.addEventListener("click",function(e){
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText(localNumber(c.phone),"號碼已複製（唔包區號）")}
+  else if(act==="save-remark"){
+    var rl=store.leads.filter(function(x){return x.id===id})[0];
+    var inp=document.querySelector('[data-remark-id="'+id+'"]');
+    if(rl&&inp){rl.note=inp.value.trim();rl.pendingSync=!!rl.spreadsheetId;save();syncAll();toast("remark 已儲存，同步 Sheets 中")}
+  }
   else if(act==="queue-cb"){delete selectedDone[id];queueCallback(id)}
   else if(act==="order-sort"){orderSort=el.getAttribute("data-v");render()}
   else if(act==="done-check"){if(selectedDone[id])delete selectedDone[id];else selectedDone[id]=true;render()}
