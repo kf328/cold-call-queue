@@ -693,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797583258";
+var APP_VERSION="1797583323";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -735,7 +735,8 @@ function gLogin(){
     });
   });
 }
-function gEnsure(){return gValid()?Promise.resolve():gLogin()}
+function gSilent(){return loadScript("https://accounts.google.com/gsi/client").then(function(){return new Promise(function(res,rej){var c=google.accounts.oauth2.initTokenClient({client_id:store.google.clientId.trim(),scope:SCOPES,callback:function(r){if(r.error){rej(new Error(r.error));return}gToken=r.access_token;gTokenExp=Date.now()+(r.expires_in||3600)*1000;store.google.token=gToken;store.google.tokenExp=gTokenExp;save();res()},error_callback:function(){rej(new Error("silent fail"))}});c.requestAccessToken({prompt:"",hint:store.google.email||undefined})})})}
+function gEnsure(){return gValid()?Promise.resolve():gSilent().catch(function(){return gLogin()})}
 function gApi(url,opts){
   opts=opts||{};opts.headers=Object.assign({Authorization:"Bearer "+gToken,"Content-Type":"application/json"},opts.headers||{});
   return fetch(url,opts).then(function(r){
@@ -990,7 +991,7 @@ function syncLeadNow(lead){
 }
 var syncFailStreak=0,syncNextAt=0;
 function syncAll(quiet){
-  if(quiet&&!gValid())return;
+  if(quiet&&!gValid()){if(Date.now()-(window._gSilentAt||0)>60000){window._gSilentAt=Date.now();gSilent().then(function(){syncAll(true)}).catch(function(){})}return}
   var list=pendingSync();
   if(!list.length){syncFailStreak=0;syncNextAt=0;if(!quiet)toast("冇待同步嘅記錄");return}
   if(gBusy)return;
@@ -1583,7 +1584,7 @@ document.addEventListener("click",function(e){
     selectedDone={};autoDial=null;store.winHold=null;simCalling=false;save();
     view="dial";render();toast("已排隊頭："+sel.length+" 個");
   }
-  else if(act==="sync-all"){if(!gValid())gLogin();else syncAll()}
+  else if(act==="sync-all"){if(gValid())syncAll();else gSilent().then(function(){syncAll()}).catch(function(){gLogin()})}
   else if(act==="pick-sheet")pickSheet();
   else if(act==="choose-file"){
     store.google.spreadsheetId=id;store.google.spreadsheetName=el.getAttribute("data-name")||"";
