@@ -693,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797560808";
+var APP_VERSION="1797567056";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1560,7 +1560,7 @@ document.addEventListener("click",function(e){
   else if(act==="hide-info"){showInfo=false;render()}
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
-  else if(act==="copy-num"){var c=current();if(c)copyText((c.spreadsheetName||store.google.spreadsheetName||"")+"\n"+(c.name||"")+" "+localNumber(c.phone),"已複製")}
+  else if(act==="copy-num"){var c=current();if(c)copyText((c.sheetTitle||store.google.sheetTitle||"")+"\n"+(c.name||"")+" "+localNumber(c.phone),"已複製")}
   else if(act==="save-remark"){
     var rl=store.leads.filter(function(x){return x.id===id})[0];
     var inp=document.querySelector('[data-remark-id="'+id+'"]');
