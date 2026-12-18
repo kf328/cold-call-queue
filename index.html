@@ -693,7 +693,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797568041";
+var APP_VERSION="1797583258";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -990,6 +990,7 @@ function syncLeadNow(lead){
 }
 var syncFailStreak=0,syncNextAt=0;
 function syncAll(quiet){
+  if(quiet&&!gValid())return;
   var list=pendingSync();
   if(!list.length){syncFailStreak=0;syncNextAt=0;if(!quiet)toast("冇待同步嘅記錄");return}
   if(gBusy)return;
@@ -1582,7 +1583,7 @@ document.addEventListener("click",function(e){
     selectedDone={};autoDial=null;store.winHold=null;simCalling=false;save();
     view="dial";render();toast("已排隊頭："+sel.length+" 個");
   }
-  else if(act==="sync-all")syncAll();
+  else if(act==="sync-all"){if(!gValid())gLogin();else syncAll()}
   else if(act==="pick-sheet")pickSheet();
   else if(act==="choose-file"){
     store.google.spreadsheetId=id;store.google.spreadsheetName=el.getAttribute("data-name")||"";
