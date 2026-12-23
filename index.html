@@ -695,7 +695,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797995187";
+var APP_VERSION="1797995251";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1771,7 +1771,7 @@ document.addEventListener("pointercancel",function(){
 });
 /* ---------- 左右滑動切換版面 ---------- */
 var touchStart=null;
-document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle")){touchStart=null;return}
+document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".tabs,input,textarea,select,.drag-handle,.preview-wrap")){touchStart=null;return}
   var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};
 },{passive:true});
 document.addEventListener("touchend",function(e){
