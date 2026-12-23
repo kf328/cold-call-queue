@@ -612,7 +612,7 @@ function recordOutcome(outcome){
   if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
   
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
-  countCall(outcome,lead.id);logDaily(outcome,1);
+  countCall(outcome,lead.id);logDaily(outcome,1);logForm(lead);
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
@@ -626,7 +626,7 @@ function setCallback(days,custom){
   
   var when=custom||addDays(days);
   lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
-  countCall("followup",lead.id);logDaily("followup",1);
+  countCall("followup",lead.id);logDaily("followup",1);logForm(lead);
   if(noteDraft.trim())lead.note=noteDraft.trim();
   if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
@@ -669,20 +669,17 @@ function queueCallback(id){
 /* ---------- 報告 ---------- */
 function dailyLog(){store.dailyLog=store.dailyLog||{};var t=todayStr();store.dailyLog[t]=store.dailyLog[t]||{};return store.dailyLog[t]}
 function logDaily(outcome,delta){if(store.demo)return;var d=dailyLog();d[outcome]=Math.max(0,(d[outcome]||0)+delta)}
+function logForm(lead){if(store.demo)return;var f=lead.sheetTitle||lead.spreadsheetName||"";if(!f)return;store.dailyForms=store.dailyForms||{};var t=todayStr();store.dailyForms[t]=store.dailyForms[t]||[];if(store.dailyForms[t].indexOf(f)<0)store.dailyForms[t].push(f)}
 function adjustDaily(outcome,delta){if(store.demo||!outcome)return;var d=(store.dailyLog||{})[todayStr()];if(d&&d[outcome]!=null)d[outcome]=Math.max(0,d[outcome]+delta)}
 function todayDone(){var t=todayStr();return doneLeads().filter(function(l){return(l.calledAt||"").slice(0,10)===t||(l.lastCall||"").slice(0,10)===t})}
 function dailyCounts(){var d=(store.dailyLog||{})[todayStr()]||{},td=todayDone();
   var out={},total=0;outcomeDefs().forEach(function(o){out[o.id]=d[o.id]!=null?d[o.id]:td.filter(function(l){return l.outcome===o.id}).length;total+=out[o.id]});
   return{counts:out,total:total}}
 function reportText(){
-  var dc=dailyCounts(),td={length:dc.total},conn=["win","notinterested","followup","badclient"].reduce(function(a,k){return a+(dc.counts[k]||0)},0);
-  var hot=dc.counts.win||0;
-  var lines=["Cold Call 每日報告 "+todayStr(),"打咗："+td.length+" 個",
-    "接通率："+(td.length?Math.round(conn/td.length*100):0)+"%（"+conn+"/"+td.length+"）",
-    "上客率："+(td.length?Math.round(hot/td.length*100):0)+"%（"+hot+"/"+td.length+"）"];
-  outcomeDefs().forEach(function(o){lines.push(o.name+"："+(dc.counts[o.id]||0))});
-  lines.push("未打："+pending().length+" 個");
-  return lines.join("\n");
+  var dc=dailyCounts(),now=new Date();
+  var forms=((store.dailyForms||{})[todayStr()]||[]).slice();
+  if(!forms.length)todayDone().forEach(function(l){var f=l.sheetTitle||l.spreadsheetName||"";if(f&&forms.indexOf(f)<0)forms.push(f)});
+  return [(now.getMonth()+1)+"/"+now.getDate(),forms.join("、"),dc.total].join("\n");
 }
 function exportCsv(){
   function q(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
@@ -695,7 +692,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797995251";
+var APP_VERSION="1797995363";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
