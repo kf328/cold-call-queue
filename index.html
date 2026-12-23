@@ -532,8 +532,8 @@ function afterRecord(lead){
   if(lead.spreadsheetId&&!store.demo)syncLead(lead).then(function(ok){
     if(ok)render();else{render();toast("寫返 Sheets 失敗，已保留待同步")}
   });
-  if(store.winHold){pauseAfterCall=false;return} /* 上客畫面本身已經停低，暫停掣唔好留到下一 call 先觸發 */
-  if(pauseAfterCall){pauseAfterCall=false;render();toast("已暫停休息，唔自動打下一個；準備好㩒「打出去」");return}
+  if(store.winHold)return;
+  if(pauseAfterCall){render();toast("已暫停，唔自動打下一個；㩒 ⏸ 先取消暫停");return}
   maybeAutoDial();
 }
 function countCall(outcome,leadId){
@@ -692,7 +692,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797995435";
+var APP_VERSION="1797995509";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1435,8 +1435,6 @@ function settingsHtml(){
     +'<p class="mini">查香港 junk call／陌生來電號碼：</p>'
     +'<div style="display:grid;gap:8px">'
     +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://hkjunkcall.com/">HKJunkCall.com 電話號碼查詢</a>'
-    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://hk.tellows.asia/">tellows 香港</a>'
-    +'<a class="btn ghost block" target="_blank" rel="noopener" href="https://whoscall.com/zh-hk">Whoscall</a>'
     +'</div></section>'
     +privacyCard()
     +'<section class="card"><h2>清除資料</h2>'
@@ -1563,7 +1561,7 @@ document.addEventListener("click",function(e){
     }
   }
   else if(act==="hide-info"){showInfo=false;render()}
-  else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"打完呢 call 會暫停，唔自動打下一個":"已取消暫停，照常自動打下一個")}
+  else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();toast(pauseAfterCall?"已暫停自動打下一個，㩒 ⏸ 先取消":"已取消暫停，照常自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText((c.sheetTitle||store.google.sheetTitle||"")+"\n"+(c.name||"")+" "+localNumber(c.phone),"已複製")}
   else if(act==="save-remark"){
