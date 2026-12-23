@@ -694,7 +694,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1798024798";
+var APP_VERSION="1798024996";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1561,7 +1561,7 @@ document.addEventListener("click",function(e){
     }
   }
   else if(act==="hide-info"){showInfo=false;render()}
-  else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();if(pauseAfterCall)toast("已暫停自動打下一個，㩒 ▶️ 先取消");else if(current()&&maybeAutoDial())toast("已取消暫停，自動打下一個");else toast("已取消暫停，照常自動打下一個")}
+  else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();if(pauseAfterCall)toast("已暫停自動打下一個，㩒 ▶️ 先取消");else toast("已取消暫停，之後㩒結果先自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText((c.sheetTitle||store.google.sheetTitle||"")+"\n"+(c.name||"")+" "+localNumber(c.phone),"已複製")}
   else if(act==="save-remark"){
