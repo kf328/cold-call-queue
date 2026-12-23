@@ -683,18 +683,8 @@ function reportText(){
   if(!forms.length)todayDone().forEach(function(l){var f=l.sheetTitle||l.spreadsheetName||"";if(f&&forms.indexOf(f)<0)forms.push(f)});
   return [(now.getMonth()+1)+"/"+now.getDate(),forms.join(" "),"共"+dc.total+" call"].join("\n");
 }
-function exportCsv(){
-  function q(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
-  var rows=[["稱呼","電話","結果","備註","回電日期","最後通話"].map(q).join(",")];
-  store.leads.slice().sort(function(a,b){return a.position-b.position}).forEach(function(l){
-    rows.push([l.name,l.phone,outcomeName(l.outcome),l.note,l.callback,l.lastCall].map(q).join(","))});
-  var blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="cold-call-"+todayStr()+".csv";document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-}
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1798024996";
+var APP_VERSION="1798026991";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1394,7 +1384,7 @@ function reportHtml(){
     +'<tr><td>未打（隊入面）</td><td>'+pending().length+'</td></tr>'
     +'<tr><td>到期回電</td><td>'+dueCallbacks().length+'</td></tr></table>'
     +'<div class="row" style="margin-top:16px"><button class="btn pri" data-act="copy-report">複製報告</button>'
-    +'<button class="btn" data-act="export-csv">匯出 CSV</button></div>'
+    +'<button class="btn" data-act="signal-report">Signal 匯報</button></div>'
     +(pendingSync().length?'<button class="btn blue block" data-act="sync-all" style="margin-top:10px">同步 '+pendingSync().length+' 筆去 Sheets</button>':"")
     +'</section>'+"";
   return h;
@@ -1633,7 +1623,7 @@ document.addEventListener("click",function(e){
   }
   else if(act==="copy-win"){var w=winHoldLead();if(w)copyText((w.sheetTitle||store.google.sheetTitle||"")+"\n"+(w.name||"")+" "+localNumber(w.phone),"已複製")}
   else if(act==="copy-report")copyText(reportText(),"報告已複製");
-  else if(act==="export-csv"){exportCsv();toast("CSV 已匯出")}
+  else if(act==="signal-report"){copyText(reportText(),"報告已複製，去 Signal 貼上匯報");setTimeout(function(){location.href="sgnl://"},350)}
   else if(act==="ask-confirm"){confirmKey=el.getAttribute("data-k");render()}
   else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";lastDone=null;confirmKey="";autoDial=null;simCalling=false;store.winHold=null;store.counters={calls:0,wins:0};save();render();toast("名單已清除")}
   else if(act==="clear-history"){store.history={};confirmKey="";save();render();toast("打過嘅號碼記錄已清除")}
