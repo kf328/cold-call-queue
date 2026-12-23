@@ -517,7 +517,6 @@ function exitDemo(){store.leads=store.backup||[];store.backup=null;store.demo=fa
 /* ---------- 記錄結果 ---------- */
 /* 㩒結果即自動撥打下一個（0 秒延遲）；上客停喺上客畫面，暫停掣 armed 就停低休息 */
 function maybeAutoDial(){
-  if(store.settings.autoNext===false)return false;
   var nxt=current();
   if(!nxt)return false;
   setTimeout(function(){
@@ -692,7 +691,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797995663";
+var APP_VERSION="1797995795";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1417,14 +1416,12 @@ function settingsHtml(){
     }).join("")
     +confirmBtn("restore-oc","還原預設名稱同顏色","restore-outcomes")
     +'<p class="hint">預設：1 上客綠 #00FF00、2 未能接通黃 #FFFF00、3 沒興趣橙 #FF9900、4 再跟進淺藍 #4A86E8、5 資料錯紫 #9900FF、6 西客紅 #FF0000。文字顏色會跟底色深淺自動揀黑／白。</p></section>'
-    +'<section class="card"><h2>通話 App</h2>'
+    +'<section class="card"><h2>通話設定</h2>'
     +'<label class="f" for="set-call-app">用邊個 App 打出去</label>'
     +'<select id="set-call-app">'
     +'<option value="simplus"'+(store.settings.callApp!=="webex"?" selected":"")+'>SIMPlus（預設通話 App）</option>'
     +'<option value="webex"'+(store.settings.callApp==="webex"?" selected":"")+'>Webex（webextel 直接開 Webex 撥號）</option>'
     +'</select>'
-    +'<label class="f" for="set-auto-next">㩒結果自動打下一個</label>'
-    +'<select id="set-auto-next"><option value="on"'+(store.settings.autoNext!==false?" selected":"")+'>開</option><option value="off"'+(store.settings.autoNext===false?" selected":"")+'>關</option></select>'
     +'<label class="f" for="set-hl-current">打緊嗰行喺 Sheets 全行紅色放大粗體</label>'
     +'<select id="set-hl-current"><option value="on"'+(store.settings.hlCurrent===true?" selected":"")+'>開</option><option value="off"'+(store.settings.hlCurrent!==true?" selected":"")+'>關</option></select>'
     +'</section>'
@@ -1678,7 +1675,6 @@ document.addEventListener("change",function(e){
   else if(id==="import-done"){store.settings.importDone=e.target.checked;save()}
   else if(id==="import-retry"){store.settings.importRetry=e.target.checked;save()}
   else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null;save()}render()}
-  else if(id==="set-auto-next"){store.settings.autoNext=e.target.value==="on";save();render()}
   else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
   else if(id==="tab-select"){
     store.google.sheetTitle=e.target.value;gRows=[];gHeaders=[];save();
