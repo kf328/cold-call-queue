@@ -481,7 +481,7 @@ function setupImportPreview(text,source){
 }
 function addLeads(list,append){
   var seen={},skippedDup=0;
-  var keepDone=(append||store.settings.importDone)?[]:store.leads.filter(function(l){return l.outcome});
+  var keepDone=append?[]:store.leads.filter(function(l){return l.outcome});
     if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   var fresh=[];
   list.forEach(function(it){
@@ -612,7 +612,7 @@ function applyOrder(ids){
 function recordOutcome(outcome){
   var lead=current();if(!lead)return;
   if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
-  
+
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall(outcome,lead.id);logDaily(outcome,1);logForm(lead);
   if(noteDraft.trim())lead.note=noteDraft.trim();
@@ -625,7 +625,7 @@ function recordOutcome(outcome){
 function setCallback(days,custom){
   var lead=current();if(!lead)return;
   if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
-  
+
   var when=custom||addDays(days);
   lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall("followup",lead.id);logDaily("followup",1);logForm(lead);
@@ -684,7 +684,7 @@ function reportText(){
   return [(now.getMonth()+1)+"/"+now.getDate(),forms.join(" "),"共"+dc.total+" call"].join("\n");
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1798027134";
+var APP_VERSION="1798045254";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1296,7 +1296,6 @@ function googleCardHtml(){
       +'</div>':"");
   if(g.spreadsheetId){
     h+='<h3>已揀檔案</h3><p class="mini"><b>'+esc(g.spreadsheetName||g.spreadsheetId)+'</b></p>'
-      +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-done" '+(store.settings.importDone?"checked":"")+'> 匯入埋之前打過、有 status 嘅客</label>'
       +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-retry" '+(store.settings.importRetry===true?"checked":"")+'> 匯入埋未能接通同再跟進（入隊重打）</label>'
       +'<div class="row"><button class="btn" data-act="pick-sheet" '+(gBusy?"disabled":"")+'>重新選擇 Google Sheets</button>'
       +'<button class="btn pri" data-act="update-sheet" '+(gBusy?"disabled":"")+'>'+(gBusy?"更新中…":"更新 Sheets 名單")+'</button></div>';
@@ -1320,7 +1319,6 @@ function googleCardHtml(){
         +mapGridHtml(g.mapping,gRows,g.headerRow,"data-map")
         +issuesHtml(iss)
         +mappingSummaryHtml(g.mapping)
-        +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-done" '+(store.settings.importDone?"checked":"")+'> 匯入埋之前打過、有 status 嘅客</label>'
       +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-retry" '+(store.settings.importRetry===true?"checked":"")+'> 匯入埋未能接通同再跟進（入隊重打）</label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
@@ -1663,7 +1661,6 @@ document.addEventListener("change",function(e){
     if(nd2){nd2.name=e.target.value.trim()||DEF_OUTCOMES.filter(function(d){return d.id===nd2.id})[0].name;save();render();toast("結果名稱已改為「"+nd2.name+"」")}
   }
   else if(e.target.getAttribute&&e.target.getAttribute("data-oc-color")){save();render()}
-  else if(id==="import-done"){store.settings.importDone=e.target.checked;save()}
   else if(id==="import-retry"){store.settings.importRetry=e.target.checked;save()}
   else if(id==="set-hl-current"){store.settings.hlCurrent=e.target.value==="on";save();if(!store.settings.hlCurrent&&store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null;save()}render()}
   else if(id==="set-call-app"){store.settings.callApp=e.target.value;save();render();toast(e.target.value==="webex"?"已改用 Webex 撥號":"已改用 SIMPlus 撥號")}
