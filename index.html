@@ -481,8 +481,7 @@ function setupImportPreview(text,source){
 function addLeads(list,append){
   var seen={},skippedDup=0;
   var keepDone=(append||store.settings.importDone)?[]:store.leads.filter(function(l){return l.outcome});
-  keepDone.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
-  if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
+    if(append)store.leads.forEach(function(l){seen[digits(dialNumber(l.phone))]=1});
   var fresh=[];
   list.forEach(function(it){
     var key=digits(dialNumber(it.phone));
@@ -491,11 +490,11 @@ function addLeads(list,append){
   });
   var base=append?maxPos():0;
   var leads=fresh.map(function(it,i){return{id:uid(),name:it.name||"",phone:it.phone,note:it.note||"",
-    outcome:store.settings.importDone?(it.outcome||""):"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
+    outcome:"",callback:it.callback||"",lastCall:it.lastCall||"",calledAt:"",position:base+i+1,
     rowIndex:it.rowIndex||0,spreadsheetId:it.spreadsheetId||"",spreadsheetName:it.spreadsheetName||"",sheetTitle:it.sheetTitle||"",pendingSync:false,
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?0:it.headerRow,sheetWidth:it.sheetWidth||0}});
-  store.leads=append?store.leads.concat(leads):keepDone.concat(leads);
+  store.leads=append?store.leads.concat(leads):keepDone.filter(function(l){return !seen[digits(dialNumber(l.phone))]}).concat(leads);
   lastDone=null;noteDraft="";store.winHold=null;save();
   return{added:leads.length,dup:skippedDup};
 }
@@ -695,7 +694,7 @@ function exportCsv(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1797995013";
+var APP_VERSION="1797995116";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
