@@ -684,7 +684,7 @@ function reportText(){
   return [(now.getMonth()+1)+"/"+now.getDate(),forms.join(" "),"共"+dc.total+" call"].join("\n");
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1798026991";
+var APP_VERSION="1798027134";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -1383,8 +1383,7 @@ function reportHtml(){
         return'<tr><td><span class="sw" style="background:'+esc(o.color)+'"></span>'+(i+1)+' '+esc(o.name)+'</td><td>'+(dc.counts[o.id]||0)+'</td></tr>'}).join("")
     +'<tr><td>未打（隊入面）</td><td>'+pending().length+'</td></tr>'
     +'<tr><td>到期回電</td><td>'+dueCallbacks().length+'</td></tr></table>'
-    +'<div class="row" style="margin-top:16px"><button class="btn pri" data-act="copy-report">複製報告</button>'
-    +'<button class="btn" data-act="signal-report">Signal 匯報</button></div>'
+    +'<button class="btn pri block" style="margin-top:16px" data-act="signal-report">Signal 匯報</button>'
     +(pendingSync().length?'<button class="btn blue block" data-act="sync-all" style="margin-top:10px">同步 '+pendingSync().length+' 筆去 Sheets</button>':"")
     +'</section>'+"";
   return h;
@@ -1622,7 +1621,6 @@ document.addEventListener("click",function(e){
     view="import";render();window.scrollTo(0,0);
   }
   else if(act==="copy-win"){var w=winHoldLead();if(w)copyText((w.sheetTitle||store.google.sheetTitle||"")+"\n"+(w.name||"")+" "+localNumber(w.phone),"已複製")}
-  else if(act==="copy-report")copyText(reportText(),"報告已複製");
   else if(act==="signal-report"){copyText(reportText(),"報告已複製，去 Signal 貼上匯報");setTimeout(function(){location.href="sgnl://"},350)}
   else if(act==="ask-confirm"){confirmKey=el.getAttribute("data-k");render()}
   else if(act==="clear-list"){store.leads=[];selectedDone={};orderSearchDraft="";doneSearchDraft="";lastDone=null;confirmKey="";autoDial=null;simCalling=false;store.winHold=null;store.counters={calls:0,wins:0};save();render();toast("名單已清除")}
