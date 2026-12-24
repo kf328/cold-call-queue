@@ -199,7 +199,7 @@ function textOn(hex){
   return lum>0.179?"#13211b":"#ffffff";
 }
 var view="dial", toastTimer=null, confirmKey="", lastDone=null;
-var importDraft="", noteDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
+var importDraft="", orderSearchDraft="", doneSearchDraft="", simCalling=false;
 var suppressClickUntil=0, dragState=null, lastCountedId="";
 var autoDial=null,pauseAfterCall=false,showInfo=false; /* 最近一次自動撥打（畀畫面明確顯示，唔好靜靜雞跳去下一個） */
 var orderSort="time", selectedDone={}, selectedPend={}, openOrder={pend:true,done:true}; /* 已打完排序同剔選 */
@@ -252,8 +252,8 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style
 function pad2(n){return(n<10?"0":"")+n}
 function dateStr(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
 function todayStr(){return dateStr(new Date())}
-function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return dateStr(d)}
 function nowStr(){var d=new Date();return dateStr(d)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())}
+function fmtLastCall(v){var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);return m?m[3]+"/"+m[2]+" "+(+m[4])+":"+m[5]:(v||"")}
 function digits(p){return String(p||"").replace(/\D/g,"")}
 /* 複製用本地號碼：唔包區號（+852／852／00852 開頭都剝走，本地號碼原樣保留） */
 function localNumber(p){
@@ -281,7 +281,6 @@ function copyText(text,msg){
 function pending(){return store.leads.filter(function(l){return!l.outcome}).sort(function(a,b){return a.position-b.position})}
 function current(){var p=pending();return p.length?p[0]:null}
 function doneLeads(){return store.leads.filter(function(l){return l.outcome})}
-function dueCallbacks(){var t=todayStr();return store.leads.filter(function(l){return l.outcome&&l.callback&&l.callback.slice(0,10)<=t})}
 function pendingSync(){return store.leads.filter(function(l){return l.pendingSync&&l.spreadsheetId})}
 function maxPos(){return store.leads.reduce(function(m,l){return Math.max(m,l.position)},0)}
 /* ---------- 匯入解析 ---------- */
@@ -304,7 +303,7 @@ function splitCsvLine(line){
   out.push(cur.trim());return out;
 }
 /* ---------- 欄位對應（每份表格式唔同，手動揀邊欄係咩） ---------- */
-var MAP_FIELDS=[["name","稱呼"],["phone","電話"],["result","結果"],["note","備註"],["callback","回電日期"],["lastCall","最後通話"]];
+var MAP_FIELDS=[["name","稱呼"],["phone","電話"],["result","結果"],["lastCall","最後通話"]];
 function emptyMapping(){return{name:-1,phone:-1,result:-1,note:-1,callback:-1,lastCall:-1}}
 function rowsWidth(rows,mapping){
   var w=0;(rows||[]).forEach(function(r){if(r&&r.length>w)w=r.length});
@@ -496,7 +495,7 @@ function addLeads(list,append){
     mapping:it.mapping?Object.assign({},it.mapping):null,
     headerRow:it.headerRow==null?0:it.headerRow,sheetWidth:it.sheetWidth||0}});
   store.leads=append?store.leads.concat(leads):keepDone.filter(function(l){return !seen[digits(dialNumber(l.phone))]}).concat(leads);
-  lastDone=null;noteDraft="";store.winHold=null;save();
+  lastDone=null;store.winHold=null;save();
   return{added:leads.length,dup:skippedDup};
 }
 /* ---------- Demo ---------- */
@@ -525,7 +524,7 @@ function maybeAutoDial(){
   return true;
 }
 function afterRecord(lead){
-  lastDone=lead.id;noteDraft="";simCalling=false;autoDial=null;
+  lastDone=lead.id;simCalling=false;autoDial=null;
   if(lead.outcome==="win")store.winHold={leadId:lead.id,paused:false};
   save();render();
   if(lead.spreadsheetId&&!store.demo)syncLead(lead).then(function(ok){
@@ -599,7 +598,7 @@ function pickLead(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   autoDial=null;store.winHold=null;simCalling=false;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  noteDraft="";save();render();
+  save();render();
   toast("已置頂："+(lead.name||lead.phone));
 }
 function applyOrder(ids){
@@ -615,24 +614,10 @@ function recordOutcome(outcome){
 
   lead.outcome=outcome;lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
   countCall(outcome,lead.id);logDaily(outcome,1);logForm(lead);
-  if(noteDraft.trim())lead.note=noteDraft.trim();
-  if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
+    if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
   if(lead.spreadsheetId)lead.pendingSync=true;
   /* 未能接通唔彈處理版面，直接去下一個 */
   toast("已記錄："+(lead.name||lead.phone)+" — "+outcomeName(outcome));
-  afterRecord(lead);
-}
-function setCallback(days,custom){
-  var lead=current();if(!lead)return;
-  if(store.hlRow){sheetCellFormat(store.hlRow,false);store.hlRow=null;hlLead=null}
-
-  var when=custom||addDays(days);
-  lead.callback=when;lead.outcome="followup";lead.calledAt=new Date().toISOString();lead.lastCall=nowStr();
-  countCall("followup",lead.id);logDaily("followup",1);logForm(lead);
-  if(noteDraft.trim())lead.note=noteDraft.trim();
-  if(!store.demo)store.history[digits(dialNumber(lead.phone))]=todayStr();
-  if(lead.spreadsheetId)lead.pendingSync=true;
-  toast("已排回電："+when.slice(0,16).replace("T"," "));
   afterRecord(lead);
 }
 function undoLast(){
@@ -665,7 +650,7 @@ function resyncLead(lead){
 function queueCallback(id){
   var lead=store.leads.filter(function(l){return l.id===id})[0];if(!lead)return;
   var p=pending();lead.position=(p.length?Math.min.apply(null,p.map(function(l){return l.position})):1)-1;
-  lead.outcome="";lead.callback=""; /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果/remark/回電日期+顏色） */autoDial=null;store.winHold=null;simCalling=false;
+  lead.outcome="";lead.callback=""; /* 放排隊頭：打完㩒新結果會 update 返同一行 Sheets（時間/結果+顏色） */autoDial=null;store.winHold=null;simCalling=false;
   save();view="dial";render();toast("已放入隊頭："+(lead.name||lead.phone));
 }
 /* ---------- 報告 ---------- */
@@ -684,7 +669,7 @@ function reportText(){
   return [(now.getMonth()+1)+"/"+now.getDate(),forms.join(" "),"共"+dc.total+" call"].join("\n");
 }
 /* ---------- Google 登入 / Picker / Sheets ---------- */
-var APP_VERSION="1798045254";
+var APP_VERSION="1798091380";
 var SCOPES="https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email";
 function loadScript(src){return new Promise(function(res,rej){
   if(document.querySelector('script[src="'+src+'"]')){res();return}
@@ -846,11 +831,11 @@ function leadMapping(lead){
   }
   return lead.mapping;
 }
-/* 四欄排序：時間（最後通話）→ 結果 → 備註 remark → 回電日期，同一行 display，
+/* 兩欄排序：時間（最後通話）→ 結果，同一行 display，
    插入喺稱呼/電話欄正隔籬；舊排序/加到好遠嘅自動搬返啱位啱序 */
 function ensureColumns(lead){
   var m=leadMapping(lead);
-  var need=[["lastCall","最後通話"],["result","結果"],["note","備註"],["callback","回電日期"]];
+  var need=[["lastCall","最後通話"],["result","結果"]];
   var missing=need.filter(function(n){return m[n[0]]<0});
   var nearCol=Math.max(m.name,m.phone)+1;
   var headerRow=lead.headerRow==null?1:lead.headerRow;
@@ -887,14 +872,14 @@ function ensureColumns(lead){
   }
   var cols4=need.map(function(n){return m[n[0]]});
   var start=Math.min.apply(null,cols4),sorted=cols4.slice().sort(function(a,b){return a-b});
-  var contiguous=sorted[3]-sorted[0]===3;
+  var contiguous=sorted[need.length-1]-sorted[0]===need.length-1;
   if(!contiguous)return Promise.resolve(); /* 用家自己揀嘅散欄唔郁 */
   var inOrder=need.every(function(n,i){return m[n[0]]===start+i});
-  var far=start>nearCol+3;
+  var far=start>nearCol+need.length-1;
   if(inOrder&&!far)return Promise.resolve();
   var oldCols=sorted.slice();
   if(!far){ /* 原地轉序 */
-    var rng0=rangeOf(title,colLetter(start)+":"+colLetter(start+3));
+    var rng0=rangeOf(title,colLetter(start)+":"+colLetter(start+need.length-1));
     return gApi(base+"/values/"+encodeURIComponent(rng0)).then(function(d){
       var vals=permute(d.values||[],oldCols);
       need.forEach(function(n,i){m[n[0]]=start+i});
@@ -906,9 +891,9 @@ function ensureColumns(lead){
     });
   }
   /* 搬返電話欄隔籬兼轉序 */
-  return insertCols(nearCol,4).then(function(){
-    var shifted=start+4;
-    var rng=rangeOf(title,colLetter(shifted)+":"+colLetter(shifted+3));
+  return insertCols(nearCol,need.length).then(function(){
+    var shifted=start+need.length;
+    var rng=rangeOf(title,colLetter(shifted)+":"+colLetter(shifted+need.length-1));
     return gApi(base+"/values/"+encodeURIComponent(rng)).then(function(d){
       var vals=permute(d.values||[],oldCols);
       var write=vals.length?gApi(base+"/values:batchUpdate",
@@ -918,12 +903,12 @@ function ensureColumns(lead){
         return resolveSheetId(lead).then(function(sheetId){
           return gApi(base+":batchUpdate",
             {method:"POST",body:JSON.stringify({requests:[{deleteDimension:{
-              range:{sheetId:sheetId,dimension:"COLUMNS",startIndex:shifted,endIndex:shifted+4}}}]})});
+              range:{sheetId:sheetId,dimension:"COLUMNS",startIndex:shifted,endIndex:shifted+need.length}}}]})});
         });
       });
     }).then(function(){
       Object.keys(m).forEach(function(k){
-        if(m[k]>=nearCol&&m[k]<start)m[k]+=4;});
+        if(m[k]>=nearCol&&m[k]<start)m[k]+=need.length;});
       need.forEach(function(n,i){m[n[0]]=nearCol+i});
       saveSheetMapping(lead.spreadsheetId,lead.sheetTitle,m,headerRow,true);save();
     });
@@ -967,13 +952,12 @@ function syncLead(lead){
 function syncLeadNow(lead){
   if(!lead.spreadsheetId||!lead.rowIndex)return Promise.resolve(true);
   var g=store.google,m=leadMapping(lead);
-  /* 時間/狀態/remark 各自一欄（同一個 column 用晒所有行），冇欄就插入喺電話欄隔籬 */
+  /* 時間/結果各自一欄（同一個 column 用晒所有行），冇欄就插入喺電話欄隔籬 */
   return gEnsure().then(function(){return ensureColumns(lead)}).then(function(){
     var title=lead.sheetTitle||g.sheetTitle,data=[];
     function cell(col,val){if(col>=0)data.push({range:rangeOf(title,colLetter(col)+lead.rowIndex),values:[[val||""]]})}
-    cell(m.result,outcomeName(lead.outcome));cell(m.note,lead.note);
-    cell(m.callback,lead.callback?lead.callback.slice(0,16).replace("T"," "):"");
-    cell(m.lastCall,lead.lastCall);
+    cell(m.result,outcomeName(lead.outcome));
+    cell(m.lastCall,fmtLastCall(lead.lastCall));
     return gApi("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(lead.spreadsheetId)+"/values:batchUpdate",
       {method:"POST",body:JSON.stringify({valueInputOption:"USER_ENTERED",data:data})});
   }).then(function(){return highlightRow(lead)})
@@ -1036,7 +1020,6 @@ function winHoldHtml(){
     +("已記錄"+(l.spreadsheetId&&!store.demo?"，寫返 Sheets 綠色 highlight":"")+"。")+'</p>'
     +'<div class="nm">'+esc(l.name||"（冇稱呼）")+'</div>'
     +'<p class="ph">'+esc(l.phone)+'</p>'
-    +(l.note?'<p class="mini">備註：'+esc(l.note)+'</p>':"")
     +'<p class="mini" style="font-weight:900;font-size:16px;margin-bottom:0">今日已上客 '+winsToday+' 個</p>'
     +'<p class="mini" style="font-weight:900;font-size:16px;margin-top:2px">'
     +(nxt?"下一個："+esc(nxt.name||"（冇稱呼）")+" "+esc(nxt.phone):"呢批名單打完")+'</p>'
@@ -1046,23 +1029,6 @@ function winHoldHtml(){
     +'</div>'
     +(lastDone?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="undo">↩️</button></div>':"")
     +'</section>';
-}
-function cbDateOpts(){
-  var out="",wd=["日","一","二","三","四","五","六"];
-  for(var i=0;i<=30;i++){
-    var d=new Date();d.setDate(d.getDate()+i);
-    var v=dateStr(d);
-    out+='<option value="'+v+'">'+(i===0?'今日 ':'')+(d.getMonth()+1)+'月'+d.getDate()+'號（星期'+wd[d.getDay()]+'）</option>';
-  }
-  return out;
-}
-function cbTimeOpts(){
-  var out="";
-  for(var h=8;h<=21;h++)for(var m=0;m<60;m+=30){
-    var v=pad2(h)+":"+pad2(m);
-    out+='<option value="'+v+'"'+(v==="10:00"?" selected":"")+'>'+v+'</option>';
-  }
-  return out;
 }
 function dialHtml(){
   var h=bannersHtml();
@@ -1094,9 +1060,6 @@ function dialHtml(){
     +'<div><span class="compact-name">'+esc(lead.name||"（冇稱呼）")+'</span> '
     +'<span class="compact-phone">'+esc(lead.phone)+'</span></div>'
     +'<button class="btn ghost" data-act="show-info" style="flex:none">資料</button>'    +'</div>'
-    +(lead.callback||lead.note?'<p class="mini" style="margin:4px 0 0">'
-      +(lead.callback?'回電 '+esc(lead.callback.slice(0,16).replace("T"," "))+' ':'')
-      +(lead.note?'備註：'+esc(lead.note):"")+'</p>':"")
   if(store.demo){
     h+='<button class="call-btn sim" data-act="sim-call">'+ICONS.dial+(simCalling?"模擬通話中…㩒下面結果":"模擬打出去（Demo）")+'</button>';
   }else{
@@ -1109,13 +1072,7 @@ function dialHtml(){
     +'<button class="btn" data-act="pause-after" aria-label="打完呢 call 暫停休息" title="打完呢 call 暫停休息" style="background:#BDD7F2;color:#111">'+(pauseAfterCall?'▶️':'⏸️')+'</button>'
     +(lastDone?'<button class="btn ghost" data-act="undo" aria-label="復原上一筆" title="復原上一筆">↩️</button>':"")
     +'</div>'
-    +'<label class="f" for="note">備註（㩒結果時一齊儲存）</label>'
-    +'<input type="text" id="note" maxlength="500" placeholder="例如：叫我下星期再打" value="'+esc(noteDraft)+'">'
-    +'<h3 style="margin:18px 0 0;font-size:15px">回電（揀幾多號幾點）</h3>'
     +'<div class="row" style="margin-top:10px;align-items:stretch">'
-    +'<select id="cb-date" aria-label="回電日期" style="flex:2">'+cbDateOpts()+'</select>'
-    +'<select id="cb-time" aria-label="回電時間" style="flex:1">'+cbTimeOpts()+'</select>'
-    +'<button class="btn" data-act="cb-pick" style="flex:1;background:'+esc(outcomeColor("followup"))+';color:'+textOn(outcomeColor("followup"))+'">'+esc(outcomeName("followup"))+'</button></div>'
     +syncBannerHtml()
     +'</section>'
     +(showInfo?'<div class="script-pop" data-act="hide-info"><div class="script-pop-box">'
@@ -1155,7 +1112,7 @@ function orderHtml(){
         +'<div class="meta"><div style="font-weight:800">'+esc(l.name||"（冇稱呼）")
         +(idx===0?' <span class="chip-st" style="background:var(--pri-soft);color:var(--pri)">下一個</span>':"")+'</div>'
         +'<div style="color:var(--dim);font-size:13px">'+esc(l.phone)
-        +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
+        
         +(l.note?' · '+esc(l.note):"")+' <span class="chip-st">未打</span></div></div>'
         +'<button class="btn pick-btn" data-act="pick-lead" data-id="'+l.id+'" style="flex:none;padding:8px 10px">置頂</button></div>';
     }).join("")
@@ -1198,7 +1155,7 @@ function orderHtml(){
           +'<div style="color:var(--dim);font-size:11.5px;line-height:1.3">'
           +esc(l.phone)
           +(l.lastCall?' · '+esc(String(l.lastCall).slice(5,16)):"")
-          +(l.callback?' · 回電 '+esc(l.callback.slice(5,16).replace("T"," ")):"")+'</div></div>'
+          +'</div></div>'
           +statusSelectHtml(l)
           +(win?"":'<button class="btn ghost" data-act="queue-cb" data-id="'+l.id+'" style="flex:none;padding:7px 8px">排隊頭</button>')
           +'</div>';
@@ -1248,14 +1205,12 @@ function followPageHtml(){
       +statusSelectHtml(l)
       +(l.followed?'<span class="chip-st" style="background:var(--pri-soft);color:var(--pri);font-size:12.5px">✓ 已跟進</span>':"")
       +'</div><div style="color:var(--dim);font-size:14px;margin-top:3px">'+esc(l.phone)
-      +(l.callback?' · 回電 '+esc(l.callback.slice(0,16).replace("T"," ")):"")
+      
       +(l.lastCall?' · 最後通話 '+esc(l.lastCall):"")+'</div>'
       +(l.spreadsheetId?'<div style="font-size:13.5px;margin-top:3px;color:var(--dim)">📄 '
         +esc(l.spreadsheetName||(store.google.spreadsheetId===l.spreadsheetId?store.google.spreadsheetName:"")||"Google Sheets")
         +(l.sheetTitle?'／'+esc(l.sheetTitle):"")
         +(l.rowIndex?' · 第 '+l.rowIndex+' 行':"")+'</div>':"")
-      +'<div class="row" style="margin-top:8px"><input type="text" data-remark-id="'+l.id+'" value="'+esc(l.note||"")+'" placeholder="remark" style="flex:1">'
-      +'<button class="btn ghost" data-act="save-remark" data-id="'+l.id+'" style="flex:none">儲存</button></div>'
       +'<div class="row" style="margin-top:10px">'
       +(store.demo
         ?'<button class="btn pri" data-act="follow-call" data-id="'+l.id+'">打返</button>'
@@ -1322,7 +1277,7 @@ function googleCardHtml(){
       +'<label class="mini" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="import-retry" '+(store.settings.importRetry===true?"checked":"")+'> 匯入埋未能接通同再跟進（入隊重打）</label>'
         +'<div class="row"><button class="btn pri" data-act="pull" '+((gBusy||iss.errors.length)?"disabled":"")+'>拉取名單入隊（取代現有）</button>'
         +'<button class="btn" data-act="pull-append" '+((gBusy||iss.errors.length)?"disabled":"")+'>加到現有名單後面</button></div>'
-        +'<p class="hint">打完㩒結果，最後通話時間／結果／備註／回電日期跟呢個排序各自寫入自己嗰欄、同一行顯示（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
+        +'<p class="hint">打完㩒結果，最後通話時間／結果跟呢個排序各自寫入自己嗰欄、同一行顯示（所有行用同一個 column，冇欄會自動插入喺電話欄隔籬），成行仲會 highlight 做嗰種回覆嘅顏色。改完欄位重新拉名單唔使重新登入。同步唔到會保留「待同步」可以重試。</p></div>';
     }
   }
   return h+"</section>";
@@ -1380,7 +1335,6 @@ function reportHtml(){
     +'<table>'+outcomeDefs().map(function(o,i){
         return'<tr><td><span class="sw" style="background:'+esc(o.color)+'"></span>'+(i+1)+' '+esc(o.name)+'</td><td>'+(dc.counts[o.id]||0)+'</td></tr>'}).join("")
     +'<tr><td>未打（隊入面）</td><td>'+pending().length+'</td></tr>'
-    +'<tr><td>到期回電</td><td>'+dueCallbacks().length+'</td></tr></table>'
     +'<button class="btn pri block" style="margin-top:16px" data-act="signal-report">Signal 匯報</button>'
     +(pendingSync().length?'<button class="btn blue block" data-act="sync-all" style="margin-top:10px">同步 '+pendingSync().length+' 筆去 Sheets</button>':"")
     +'</section>'+"";
@@ -1431,7 +1385,7 @@ function settingsHtml(){
     +'<p class="hint">清除只影響呢部機，唔會改 Google Sheets 入面嘅資料。</p></section>';
   return h;
 }
-function render(){if(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute("data-remark-id"))return;
+function render(){
   document.body.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   document.documentElement.style.overflow=(["dial"].indexOf(view)>=0)?"hidden":"";
   var chip=document.getElementById("g-chip");
@@ -1529,11 +1483,6 @@ document.addEventListener("click",function(e){
     location.href=location.pathname+"?v="+Date.now();
   }
   else if(act==="outcome")recordOutcome(el.getAttribute("data-v"));
-  else if(act==="cb-pick"){
-    var dv=document.getElementById("cb-date").value,tv=document.getElementById("cb-time").value;
-    if(!dv||!tv){toast("請先揀回電日期時間");return}
-    setCallback(0,dv+"T"+tv);
-  }
   else if(act==="show-info"){
     showInfo=!showInfo;render();
     var l=current();
@@ -1551,11 +1500,6 @@ document.addEventListener("click",function(e){
   else if(act==="pause-after"){pauseAfterCall=!pauseAfterCall;render();if(pauseAfterCall)toast("已暫停自動打下一個，㩒 ▶️ 先取消");else toast("已取消暫停，之後㩒結果先自動打下一個")}
   else if(act==="undo")undoLast();
   else if(act==="copy-num"){var c=current();if(c)copyText((c.sheetTitle||store.google.sheetTitle||"")+"\n"+(c.name||"")+" "+localNumber(c.phone),"已複製")}
-  else if(act==="save-remark"){
-    var rl=store.leads.filter(function(x){return x.id===id})[0];
-    var inp=document.querySelector('[data-remark-id="'+id+'"]');
-    if(rl&&inp){rl.note=inp.value.trim();rl.pendingSync=!!rl.spreadsheetId;save();syncAll();toast("remark 已儲存，同步 Sheets 中")}
-  }
   else if(act==="queue-cb"){delete selectedDone[id];queueCallback(id)}
   else if(act==="order-sort"){orderSort=el.getAttribute("data-v");render()}
   else if(act==="done-check"){if(selectedDone[id])delete selectedDone[id];else selectedDone[id]=true;render()}
@@ -1630,8 +1574,7 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("input",function(e){
   var id=e.target.id;
-  if(id==="note")noteDraft=e.target.value;
-  else if(id==="import-text")importDraft=e.target.value;
+  if(id==="import-text")importDraft=e.target.value;
   else if(id==="order-search"){orderSearchDraft=e.target.value;
     var pos2=e.target.selectionStart;render();
     var s2=document.getElementById("order-search");if(s2){s2.focus();try{s2.setSelectionRange(pos2,pos2)}catch(err){}}}
